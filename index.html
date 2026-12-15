@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAKI — The Grand Line | MC Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    color-scheme: dark;
+    --ink-navy-0:#061522; --ink-navy-1:#0b2238; --ink-navy-2:#123150; --ink-navy-3:#1b4268;
+    --parchment:#f3e6c6; --parchment-dim:#cdbd98;
+    --gold:#e0b454; --gold-bright:#f2cd7a; --gold-dim:#8a6a2c;
+    --series-od:#00b894; --series-brand:#f47230; --series-ops:#257de0;
+    --status-good:#0aac23; --status-warning:#fbb315; --status-serious:#f18a59; --status-critical:#dc3c3d;
+    --text-primary:#f3e6c6; --text-secondary:#a8b4c2; --text-faint:#6f8098;
+    --surface-card: rgba(18,49,80,0.72); --surface-card-hi: rgba(27,66,104,0.85);
+    --hairline: rgba(224,180,84,0.22);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--ink-navy-0);color:var(--text-primary);font-family:'Inter',system-ui,sans-serif;}
+  body{
+    background-image:
+      radial-gradient(ellipse 900px 600px at 15% -10%, rgba(27,66,104,0.55), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 110% 10%, rgba(224,180,84,0.08), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, transparent 1px, transparent 3px);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Cinzel',serif; letter-spacing:0.02em;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--ink-navy-3); border-radius:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  .tabular{font-variant-numeric:tabular-nums;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+
+  /* ---- layout ---- */
+  .app{display:flex; min-height:100vh;}
+  .sidebar{
+    width:248px; flex:none; position:sticky; top:0; height:100vh; overflow-y:auto;
+    background:linear-gradient(180deg, var(--ink-navy-1), var(--ink-navy-0) 85%);
+    border-right:1px solid var(--hairline);
+    padding:22px 14px 28px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 8px 18px; border-bottom:1px solid var(--hairline); margin-bottom:14px;}
+  .brand .wordmark{font-size:19px; font-weight:700; color:var(--gold-bright); line-height:1.1;}
+  .brand .tagline{font-size:10.5px; color:var(--text-faint); margin-top:2px; font-style:italic;}
+  .navlist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px;}
+  .navitem{
+    display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; cursor:pointer;
+    font-size:13.5px; color:var(--text-secondary); font-weight:500; border:1px solid transparent;
+  }
+  .navitem svg{flex:none; opacity:0.85;}
+  .navitem:hover{background:rgba(224,180,84,0.07); color:var(--text-primary);}
+  .navitem.active{background:rgba(224,180,84,0.14); border-color:var(--hairline); color:var(--gold-bright);}
+  .navitem.active svg{opacity:1;}
+  .nav-group-label{font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); padding:14px 10px 6px;}
+
+  .main{flex:1; min-width:0; padding:26px 32px 60px;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; flex-wrap:wrap;}
+  .crew-progress{flex:1; min-width:260px;}
+  .crew-progress .label{display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-secondary); margin-bottom:5px;}
+  .bar-track{height:9px; border-radius:5px; background:rgba(255,255,255,0.08); overflow:hidden; position:relative;}
+  .bar-fill{height:100%; border-radius:5px; background:linear-gradient(90deg, var(--gold-dim), var(--gold-bright));}
+  .profile-chip{display:flex; align-items:center; gap:10px; background:var(--surface-card); border:1px solid var(--hairline); border-radius:12px; padding:7px 14px 7px 7px;}
+  .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg, var(--ink-navy-3), var(--gold-dim)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--gold-bright); border:1px solid var(--hairline);}
+  .profile-chip .name{font-size:12.5px; font-weight:600;}
+  .profile-chip .role{font-size:10.5px; color:var(--text-faint);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .page-head{margin-bottom:18px;}
+  .page-head h1{font-size:22px; margin:0 0 4px; color:var(--parchment);}
+  .page-head p{margin:0; font-size:13px; color:var(--text-secondary); max-width:640px;}
+  .data-note{display:inline-flex; align-items:center; gap:6px; font-size:10.5px; color:var(--status-warning); background:rgba(251,179,21,0.1); border:1px solid rgba(251,179,21,0.3); padding:3px 9px; border-radius:999px; margin-top:8px;}
+
+  .grid{display:grid; gap:14px;}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  @media (max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr);} .grid-3{grid-template-columns:repeat(1,1fr);}}
+
+  .card{
+    background:var(--surface-card); border:1px solid var(--hairline); border-radius:14px; padding:16px 18px;
+    position:relative; overflow:hidden;
+  }
+  .card::before{content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:0.5;}
+  .card h3{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); margin:0 0 10px; font-family:'Inter',sans-serif; font-weight:700;}
+
+  .kpi-card .kpi-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .kpi-value{font-size:26px; font-weight:800; color:var(--parchment); line-height:1;}
+  .kpi-target{font-size:11px; color:var(--text-faint); margin-top:3px;}
+  .kpi-pct{font-size:13px; font-weight:700;}
+  .corner-tag{font-size:9.5px; text-transform:uppercase; letter-spacing:0.06em; padding:2px 7px; border-radius:999px; font-weight:700;}
+  .tag-od{background:rgba(0,184,148,0.15); color:var(--series-od);}
+  .tag-brand{background:rgba(244,114,48,0.15); color:var(--series-brand);}
+  .tag-ops{background:rgba(37,125,224,0.18); color:#6fa6ef;}
+
+  .leaderboard-row{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05);}
+  .leaderboard-row:last-child{border-bottom:none;}
+  .lb-name{width:72px; font-size:12.5px; font-weight:700; flex:none;}
+  .lb-track{flex:1; height:8px; border-radius:4px; background:rgba(255,255,255,0.07); overflow:hidden;}
+  .lb-fill{height:100%; border-radius:4px;}
+  .lb-score{width:36px; text-align:right; font-size:12.5px; font-weight:700;}
+
+  .alert-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);}
+  .alert-row:last-child{border-bottom:none;}
+  .alert-dot{width:9px; height:9px; border-radius:50%; margin-top:5px; flex:none;}
+  .alert-title{font-size:12.5px; font-weight:600; color:var(--text-primary);}
+  .alert-meta{font-size:11px; color:var(--text-faint); margin-top:1px;}
+
+  .stat-mini{display:flex; flex-direction:column; gap:2px;}
+  .stat-mini .num{font-size:19px; font-weight:800;}
+  .stat-mini .lbl{font-size:10.5px; color:var(--text-faint);}
+
+  .placeholder-card{border:1px dashed var(--hairline); background:rgba(11,34,56,0.4);}
+  .coming-banner{display:flex; align-items:center; gap:10px; background:rgba(224,180,84,0.08); border:1px solid var(--hairline); border-radius:12px; padding:12px 16px; margin-bottom:18px; font-size:12.5px; color:var(--gold-bright);}
+  .module-list{list-style:none; margin:0; padding:0; display:grid; gap:8px;}
+  .module-list li{display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:var(--text-secondary); padding:8px 10px; background:rgba(255,255,255,0.03); border-radius:8px;}
+  .module-list b{color:var(--parchment); font-weight:700;}
+
+  .crew-card{display:flex; gap:12px; align-items:center; padding:12px; border-radius:12px; background:rgba(255,255,255,0.03);}
+  .crew-card .avatar{width:42px; height:42px; font-size:15px;}
+  .crew-meta{flex:1; min-width:0;}
+  .crew-meta .nm{font-size:13px; font-weight:700;}
+  .crew-meta .rl{font-size:10.5px; color:var(--text-faint);}
+  .xp-bar{height:5px; border-radius:3px; background:rgba(255,255,255,0.08); margin-top:5px; overflow:hidden;}
+  .xp-fill{height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));}
+  .bounty{font-size:11px; font-weight:800; color:var(--gold-bright); white-space:nowrap;}
+
+  .chart-wrap{height:220px; position:relative;}
+  .trend-up{color:var(--status-good);} .trend-down{color:var(--status-critical);}
+
+  footer.note{margin-top:30px; font-size:11px; color:var(--text-faint); border-top:1px solid var(--hairline); padding-top:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav class="sidebar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#e0b454" stroke-width="2"/><path d="M24 6v8M24 34v8M6 24h8M34 24h8M11 11l5.5 5.5M31.5 31.5L37 37M37 11l-5.5 5.5M16.5 31.5L11 37" stroke="#e0b454" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#e0b454"/></svg>
+      <div><div class="wordmark">HAKI</div><div class="tagline">Dream Beyond Limits.<br>Lead Beyond Fear.</div></div>
+    </div>
+    <ul class="navlist" id="navlist">
+      <li class="navitem" data-route="overview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg>Grand Line Overview</li>
+      <li class="navitem" data-route="od"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M5 7l3 3M16 14l3 3M5 17l3-3M16 10l3-3"/><circle cx="12" cy="12" r="3"/></svg>OD Corner</li>
+      <li class="navitem" data-route="brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10v4l5 2V8l-5 2Z"/><path d="M8 8l12-4v16L8 16"/></svg>Brand Corner</li>
+      <li class="navitem" data-route="ops"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>OPS Corner</li>
+      <li class="navitem" data-route="national"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V7l6-3 6 3 4-2v12l-4 2-6-3-6 3Z"/></svg>National Performance</li>
+      <li class="navitem" data-route="members"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="8" r="2.4"/><path d="M15.5 14.3c2.6.3 4.5 2.7 4.5 5.7"/></svg>MC Members</li>
+      <li class="navitem" data-route="lcs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>LCs Command Center</li>
+      <li class="navitem" data-route="meetings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings & Rituals</li>
+      <li class="navitem" data-route="missions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16l5-3 5 3V4"/><path d="M14 4h6v9l-3-2-3 2Z"/></svg>Missions & Tasks</li>
+      <li class="navitem" data-route="reports"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V4l9 0 5 5v11Z"/><path d="M9 11h6M9 15h6"/></svg>Reports & Analytics</li>
+      <li class="navitem" data-route="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.2-1.6l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.8-1.6L13.3 2h-2.6l-.4 2.8a7 7 0 0 0-2.8 1.6l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .5 0 1 .2 1.6l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.8 1.6l.4 2.8h2.6l.4-2.8a7 7 0 0 0 2.8-1.6l2.3.9 2-3.4-2-1.5c.2-.6.2-1 .2-1.6Z"/></svg>Settings</li>
+    </ul>
+    <div class="nav-group-label">Voyage status</div>
+    <div style="padding:0 10px; font-size:11px; color:var(--text-faint);" id="dayCounter">—</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crew-progress">
+        <div class="label"><span>Crew progress toward an unbreakable AIESEC in Morocco</span><span class="tabular" id="crewPct">—</span></div>
+        <div class="bar-track"><div class="bar-fill" id="crewBar" style="width:0%"></div></div>
+      </div>
+      <div class="profile-chip">
+        <div class="avatar">OM</div>
+        <div><div class="name">Oualid Mejdoubi</div><div class="role">MCVP OD&amp;TM · OD Head</div></div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="page-head">
+        <h1>⚓ Grand Line Overview</h1>
+        <p>The MCP Command Center — the whole crew's position on the map, in one glance.</p>
+        <span class="data-note" id="dataNote">⚠ Sample data — EXPA live sync not yet connected</span>
+      </div>
+
+      <div class="grid grid-4" id="kpiGrid"></div>
+
+      <div class="grid grid-3" style="margin-top:14px;">
+        <div class="card">
+          <h3>Corner performance</h3>
+          <div id="cornerLeaderboard"></div>
+        </div>
+        <div class="card">
+          <h3>Team execution</h3>
+          <div class="grid grid-2" style="gap:10px;" id="teamStats"></div>
+        </div>
+        <div class="card">
+          <h3>Organizational health</h3>
+          <div class="grid grid-2" style="gap:10px;" id="orgHealth"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:14px; grid-template-columns:1.3fr 1fr;">
+        <div class="card">
+          <h3>Alerts & risks</h3>
+          <div id="alertsList"></div>
+        </div>
+        <div class="card">
+          <h3>LC health map</h3>
+          <div id="lcHealthMini"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NATIONAL PERFORMANCE -->
+    <section class="view" id="view-national">
+      <div class="page-head">
+        <h1>🗺️ National Performance</h1>
+        <p>The four strategic indicators MC HAKI is sailing toward, with monthly evolution and ownership.</p>
+        <span class="data-note">⚠ Sample data — EXPA live sync not yet connected</span>
+      </div>
+      <div class="grid grid-2" id="nationalDeepDive"></div>
+    </section>
+
+    <!-- CORNER PLACEHOLDERS -->
+    <section class="view" id="view-od"></section>
+    <section class="view" id="view-brand"></section>
+    <section class="view" id="view-ops"></section>
+    <section class="view" id="view-members"></section>
+    <section class="view" id="view-lcs"></section>
+    <section class="view" id="view-meetings"></section>
+    <section class="view" id="view-missions"></section>
+    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-settings"></section>
+
+    <footer class="note">MC HAKI · The Grand Line · built for AIESEC in Morocco's MC. Original iconography only — no licensed artwork.</footer>
+  </main>
+</div>
+
+<script>
+/* ======================================================================
+   EXPA LIVE-DATA CONFIG
+   ----------------------------------------------------------------------
+   This is a plain static HTML/JS page: once hosted on GitHub Pages (or
+   anywhere), there is NO hidden server. Any key placed in ENABLED/TOKEN
+   below ships in the page's own JavaScript and is visible to anyone who
+   views the page source — GitHub Pages cannot hide it.
+
+   Safer options, in order of preference:
+     1) A GitHub Actions workflow that runs on a schedule, calls EXPA
+        with the token stored as a GitHub Secret, and commits a small
+        data.json file into this repo. This page then just fetches
+        ./data.json (same-origin, no key exposed). RECOMMENDED — matches
+        how your existing morocco-live site likely already works.
+     2) A tiny serverless function (Cloudflare Worker / Vercel function)
+        that holds the token and this page calls instead of EXPA directly.
+     3) Paste the token directly below ONLY for local testing on your own
+        machine, and never commit or push this file with a real token in it.
+
+   I could not verify AIESEC's exact EXPA GraphQL schema/endpoint from my
+   side (my own sandbox's network is blocked from reaching it, and probing
+   it another way was blocked by a safety check on my end) — so the query
+   below is a best-effort template. Confirm the endpoint, auth header
+   style, and query shape against your own EXPA access / AIESEC's internal
+   docs, and adjust EXPA_CONFIG and mapExpaResponse() accordingly.
+   ====================================================================== */
+const EXPA_CONFIG = {
+  enabled: false,                              // flip to true once confirmed working
+  endpoint: "https://gis-api.aiesec.org/graphql", // CONFIRM this is the right host/path for your account
+  token: "",                                    // do NOT commit a real token here — see note above
+  // CONFIRM this query shape against EXPA's actual schema before relying on it
+  query: `query NationalPerformance {
+    # placeholder — replace with the real EXPA query for your MC's
+    # exchange realizations, sign-ups, approved applicants, etc.
+    programmes { id name }
+  }`
+};
+
+async function fetchExpaData(){
+  if(!EXPA_CONFIG.enabled || !EXPA_CONFIG.token) return null;
+  try{
+    const res = await fetch(EXPA_CONFIG.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        // EXPA may expect "Authorization: Bearer <token>" or an "access_token" query
+        // param instead — confirm which, and adjust here.
+        "Authorization": "Bearer " + EXPA_CONFIG.token
+      },
+      body: JSON.stringify({ query: EXPA_CONFIG.query })
+    });
+    if(!res.ok) throw new Error("EXPA responded "+res.status);
+    const json = await res.json();
+    return mapExpaResponse(json);
+  }catch(e){
+    console.warn("EXPA fetch failed, staying on sample data:", e);
+    return null;
+  }
+}
+
+// Reshape EXPA's real response into this page's DATA shape. Stubbed until
+// the real query/response shape above is confirmed.
+function mapExpaResponse(expaJson){
+  console.warn("mapExpaResponse() is a stub — wire real EXPA fields in here:", expaJson);
+  return null;
+}
+
+/* ============== SAMPLE DATA (shown until EXPA is wired and enabled) ============== */
+const SAMPLE = {
+  updated: "2026-12-15",
+  national: {
+    exchange: { label:"Exchange achievements", unit:"", current:612, target:1500, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:58},{m:"Sep",v:140},{m:"Oct",v:238},{m:"Nov",v:410},{m:"Dec",v:612} ] },
+    sus: { label:"Marketing Sign-ups", unit:"", current:18400, target:50000, corner:"Brand", owner:"Ikhlass", monthly:[ {m:"Aug",v:2100},{m:"Sep",v:5600},{m:"Oct",v:9800},{m:"Nov",v:14200},{m:"Dec",v:18400} ] },
+    partners: { label:"Business partners", unit:"", current:4, target:10, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:1},{m:"Oct",v:2},{m:"Nov",v:3},{m:"Dec",v:4} ] },
+    revenue: { label:"Partnership revenue", unit:" MAD", current:180000, target:1000000, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:25000},{m:"Oct",v:70000},{m:"Nov",v:130000},{m:"Dec",v:180000} ] }
+  },
+  corners: { od:{score:71}, brand:{score:64}, ops:{score:78} },
+  team: { executionRate:79, completed:182, overdue:23, blocked:7 },
+  org: { activeLCs:10, atRisk:2, coachingCompletion:65, ritualCompletion:72,
+    lcHealth:[ {name:"Rabat", score:88},{name:"Casablanca", score:81},{name:"Kénitra", score:74},{name:"Marrakech", score:69},{name:"Fès", score:52},{name:"Tanger", score:46} ] },
+  alerts: [
+    {level:"critical", title:"LC Fès — retention below configured target", meta:"OD Corner · follow-up overdue 6 days"},
+    {level:"serious", title:"oGV product — no realized exchange in 2 weeks", meta:"OPS Corner · Mouhamed Lachhab"},
+    {level:"warning", title:"3 partnership prospects with no contact in 10+ days", meta:"Brand Corner · BD pipeline · Nizar"},
+    {level:"warning", title:"2 coaching sessions overdue this month", meta:"OD Corner · coaching tracker"},
+    {level:"good", title:"KICKOFF 26 ritual execution at 100% this week", meta:"All corners"}
+  ],
+  members: [
+    {name:"Oualid Mejdoubi", role:"OD Head · MCVP OD&TM", corner:"od", xp:72, bounty:"320,000"},
+    {name:"Salah Eddine Ait Moussa", role:"OD Manager", corner:"od", xp:58, bounty:"210,000"},
+    {name:"Meryem Ahjir", role:"TM Manager", corner:"od", xp:54, bounty:"195,000"},
+    {name:"Othman", role:"Brand & Finance Head", corner:"brand", xp:66, bounty:"275,000"},
+    {name:"Ikhlass Choukri", role:"MKT Manager", corner:"brand", xp:61, bounty:"230,000"},
+    {name:"Nizar Bouajaji", role:"BD Manager", corner:"brand", xp:49, bounty:"170,000"},
+    {name:"Amine Hardi", role:"DM Manager", corner:"brand", xp:45, bounty:"150,000"},
+    {name:"Wadie", role:"OPS Head", corner:"ops", xp:80, bounty:"340,000"},
+    {name:"Imen", role:"OPS oversight", corner:"ops", xp:57, bounty:"205,000"},
+    {name:"Mouhamed Lachhab", role:"oGV Manager", corner:"ops", xp:52, bounty:"190,000"},
+    {name:"Mouhamed Kahri", role:"oGT Manager", corner:"ops", xp:50, bounty:"180,000"}
+  ]
+};
+const CORNER_COLOR = { od:"var(--series-od)", brand:"var(--series-brand)", ops:"var(--series-ops)" };
+const STATUS_COLOR = { good:"var(--status-good)", warning:"var(--status-warning)", serious:"var(--status-serious)", critical:"var(--status-critical)" };
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const fmt = n => Number(n).toLocaleString("en-US");
+const initials = name => name.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+
+let DATA = SAMPLE; // replaced with live EXPA data if fetchExpaData() succeeds
+
+/* ---------- render: overview ---------- */
+function renderKpis(){
+  const order = ["exchange","sus","partners","revenue"];
+  document.getElementById("kpiGrid").innerHTML = order.map(k=>{
+    const d = DATA.national[k];
+    const pct = Math.min(100, Math.round((d.current/d.target)*100));
+    const tagClass = d.corner==="OD"?"tag-od":d.corner==="OPS"?"tag-ops":"tag-brand";
+    return `<div class="card kpi-card">
+      <div class="kpi-top"><h3 style="margin:0;">${esc(d.label)}</h3><span class="corner-tag ${tagClass}">${esc(d.corner)}</span></div>
+      <div class="kpi-value tabular">${fmt(d.current)}${esc(d.unit)}</div>
+      <div class="kpi-target tabular">of ${fmt(d.target)}${esc(d.unit)} target · owner ${esc(d.owner)}</div>
+      <div class="bar-track" style="margin-top:9px;"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));"></div></div>
+      <div class="kpi-pct" style="margin-top:5px; color:var(--gold-bright);">${pct}% reached</div>
+    </div>`;
+  }).join("");
+}
+
+function renderCornerLeaderboard(){
+  const rows = [["OD","od",DATA.corners.od.score],["Brand","brand",DATA.corners.brand.score],["OPS","ops",DATA.corners.ops.score]]
+    .sort((a,b)=>b[2]-a[2]);
+  document.getElementById("cornerLeaderboard").innerHTML = rows.map(([label,key,score])=>`
+    <div class="leaderboard-row">
+      <div class="lb-name" style="color:${CORNER_COLOR[key]}">${label}</div>
+      <div class="lb-track"><div class="lb-fill" style="width:${score}%; background:${CORNER_COLOR[key]}"></div></div>
+      <div class="lb-score tabular">${score}</div>
+    </div>`).join("");
+}
+
+function renderTeamStats(){
+  const t = DATA.team;
+  const stats = [["Execution rate", t.executionRate+"%"], ["Completed", fmt(t.completed)], ["Overdue", fmt(t.overdue)], ["Blocked", fmt(t.blocked)]];
+  document.getElementById("teamStats").innerHTML = stats.map(([lbl,num])=>`<div class="stat-mini"><div class="num tabular">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("");
+}
+
+function renderOrgHealth(){
+  const o = DATA.org;
+  const stats = [["Active LCs", o.activeLCs], ["LCs at risk", o.atRisk], ["Coaching done", o.coachingCompletion+"%"], ["Rituals done", o.ritualCompletion+"%"]];
+  document.getElementById("orgHealth").innerHTML = stats.map(([lbl,num])=>`<div class="stat-mini"><div class="num tabular">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("");
+}
+
+function renderAlerts(){
+  const order = {critical:0, serious:1, warning:2, good:3};
+  const rows = [...DATA.alerts].sort((a,b)=>order[a.level]-order[b.level]);
+  document.getElementById("alertsList").innerHTML = rows.map(a=>`
+    <div class="alert-row">
+      <div class="alert-dot" style="background:${STATUS_COLOR[a.level]}"></div>
+      <div><div class="alert-title">${esc(a.title)}</div><div class="alert-meta">${esc(a.meta)}</div></div>
+    </div>`).join("");
+}
+
+function renderLcHealthMini(){
+  const rows = [...DATA.org.lcHealth].sort((a,b)=>b.score-a.score);
+  document.getElementById("lcHealthMini").innerHTML = rows.map(lc=>{
+    const color = lc.score>=70?"var(--status-good)":lc.score>=55?"var(--status-warning)":"var(--status-critical)";
+    return `<div class="leaderboard-row"><div class="lb-name">${esc(lc.name)}</div><div class="lb-track"><div class="lb-fill" style="width:${lc.score}%; background:${color}"></div></div><div class="lb-score tabular">${lc.score}</div></div>`;
+  }).join("");
+}
+
+function renderCrewBar(){
+  const n = DATA.national;
+  const pcts = ["exchange","sus","partners","revenue"].map(k=>Math.min(1,n[k].current/n[k].target));
+  const cornerPcts = [DATA.corners.od.score/100, DATA.corners.brand.score/100, DATA.corners.ops.score/100];
+  const overall = Math.round(100*([...pcts,...cornerPcts].reduce((a,b)=>a+b,0)/(pcts.length+cornerPcts.length)));
+  document.getElementById("crewBar").style.width = overall+"%";
+  document.getElementById("crewPct").textContent = overall+"%";
+}
+
+function renderDayCounter(){
+  const start = new Date("2026-08-01T00:00:00Z");
+  const now = new Date();
+  const days = Math.max(0, Math.round((now-start)/86400000));
+  document.getElementById("dayCounter").textContent = "Day "+days+" since the voyage began (Aug 1, 2026)";
+}
+
+/* ---------- render: national deep dive ---------- */
+let charts = [];
+function renderNationalDeepDive(){
+  const order = ["exchange","sus","partners","revenue"];
+  const wrap = document.getElementById("nationalDeepDive");
+  wrap.innerHTML = order.map(k=>{
+    const d = DATA.national[k];
+    const pct = Math.min(100, Math.round((d.current/d.target)*100));
+    const first = d.monthly[0].v, last = d.monthly[d.monthly.length-1].v;
+    const trendUp = last >= first;
+    return `<div class="card">
+      <h3>${esc(d.label)}</h3>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px;">
+        <div><div class="kpi-value tabular">${fmt(d.current)}${esc(d.unit)}</div><div class="kpi-target tabular">of ${fmt(d.target)}${esc(d.unit)} · ${pct}% · gap ${fmt(d.target-d.current)}${esc(d.unit)}</div></div>
+        <div class="${trendUp?'trend-up':'trend-down'}" style="font-size:12.5px; font-weight:700;">${trendUp?'▲ trending up':'▼ trending down'}</div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart-${k}"></canvas></div>
+      <div style="margin-top:8px; font-size:11.5px; color:var(--text-faint);">Responsible: <b style="color:var(--parchment)">${esc(d.owner)}</b> · ${esc(d.corner)} Corner</div>
+    </div>`;
+  }).join("");
+
+  charts.forEach(c=>c.destroy()); charts=[];
+  if(typeof Chart === "undefined"){
+    order.forEach(k=>{
+      const wrap = document.getElementById("chart-"+k).parentElement;
+      wrap.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:11.5px;">Chart library unavailable right now</div>';
+    });
+    return;
+  }
+  order.forEach(k=>{
+    const d = DATA.national[k];
+    const ctx = document.getElementById("chart-"+k);
+    try{
+    charts.push(new Chart(ctx, {
+      type:"line",
+      data:{ labels: d.monthly.map(p=>p.m), datasets:[{
+        data: d.monthly.map(p=>p.v), borderColor:"#e0b454", backgroundColor:"rgba(224,180,84,0.12)",
+        borderWidth:2, pointRadius:3, pointBackgroundColor:"#e0b454", fill:true, tension:0.3
+      }]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{ backgroundColor:"#0b2238", borderColor:"#e0b454", borderWidth:1, titleColor:"#f3e6c6", bodyColor:"#f3e6c6" } },
+        scales:{
+          x:{ grid:{display:false}, ticks:{color:"#a8b4c2", font:{size:10.5}} },
+          y:{ grid:{color:"rgba(255,255,255,0.06)"}, ticks:{color:"#a8b4c2", font:{size:10.5}} }
+        }
+      }
+    }));
+    }catch(e){ /* leave canvas blank rather than crash navigation */ }
+  });
+}
+
+/* ---------- placeholder sections ---------- */
+const PLACEHOLDERS = {
+  od: { title:"🧭 OD Corner", desc:"Organizational development, people development, LC sustainability, recruitment, membership, leadership development and coaching.", head:"Oualid Mejdoubi (Head) · Salah Eddine Ait Moussa (OD Manager) · Meryem Ahjir (TM Manager)",
+    modules:[["Recruitment Network Management","campaigns, applicants, conversion, pipeline health per LC"],["OD Processes","structure, position descriptions, planning, governance maturity per LC"],["LC Growth Path","individual LC health score across 6 dimensions, ranked into healthy / support-needed / at-risk / critical"],["Membership HR & Retention","active members, retention, engagement, alerts below target"],["Coaching System","MCVP↔LC coaching plans, sessions, outcomes, follow-ups"],["Leadership Rituals & Meetings","O2Os, commission calls, coach meetings — planned vs. actual frequency"]]},
+  brand:{ title:"📣 Brand Corner", desc:"Positioning, market penetration, lead generation, partnerships and the brand ecosystem.", head:"Othman (Brand & Finance Head) · Ikhlass Choukri (MKT) · Nizar Bouajaji (BD) · Amine Hardi (DM)",
+    modules:[["Online Marketing","content calendar, reach, engagement, sign-ups per platform (Instagram, Facebook, LinkedIn, TikTok)"],["Offline Marketing & Market Penetration","university mapping, activations, leads/SUs per campus"],["Business Development & Partnerships","11-stage B2B pipeline toward 10 partners / 1,000,000 MAD, revenue by stage vs. collected"]]},
+  ops: { title:"⚙️ OPS Corner", desc:"Operational execution, growth, quality and development across all six exchange products.", head:"Wadie (OPS Head) · Mouhamed Lachhab (oGV) · Mouhamed Kahri (oGT) · Imen (oversight)",
+    modules:[["Exchange Performance","funnel per product: sign-ups → applicants → approved → accepted → realized"],["Product Development","sustainability checklist per product manager"],["International Relations Management","partner-entity pipeline, world map, performance by country/entity/product"]]},
+  lcs:{ title:"🏝️ LCs Command Center", desc:"Every Local Committee's health, growth path and risk status in one place.", head:null,
+    modules:[["LC Health Map","front/back-office, membership, leadership, exchange, financial health per LC — ranked, not invented"],["At-risk alerts","automatic flag when an LC drops below its configured thresholds"]]},
+  meetings:{ title:"🗓️ Meetings & Rituals", desc:"Calendar and completion-rate tracking for every leadership ritual.", head:null,
+    modules:[["Ritual calendar","leadership meetings, O2Os, commission calls, coach meetings, agenda planning/execution"],["Overdue ritual alerts","per LC and per responsible MC member"]]},
+  missions:{ title:"📜 Missions & Tasks", desc:"The core task & checklist engine — strategic, operational, weekly, monthly, quarterly, recurring and emergency tasks.", head:null,
+    modules:[["Kanban & calendar views","Not Started → In Progress → Under Review → Completed / Blocked / Overdue"],["Validation workflow","a task is not auto-completed by its deadline or by its owner alone — the corner head validates it"],["Audit trail","full history per task"]]},
+  reports:{ title:"📊 Reports & Analytics", desc:"Recurring reports and deep analytics across every corner and LC.", head:null, modules:[["Monthly/quarterly MC report","auto-compiled from corner and national data"],["Custom analytics","filter by corner, product, LC, or member"]]},
+  settings:{ title:"⚙️ Settings", desc:"Team roster, XP/scoring rules and data sources.", head:null, modules:[]}
+};
+
+function renderPlaceholder(key){
+  const p = PLACEHOLDERS[key];
+  const el = document.getElementById("view-"+key);
+  if(key==="settings"){ renderSettings(el); return; }
+  el.innerHTML = `
+    <div class="page-head"><h1>${p.title}</h1><p>${esc(p.desc)}</p>${p.head? `<div style="margin-top:6px; font-size:11.5px; color:var(--text-faint);">${esc(p.head)}</div>`:""}</div>
+    <div class="coming-banner">⚓ Next leg of the voyage — this deck is still being charted. Below is the module map from the spec, ready to be built out.</div>
+    <div class="card placeholder-card"><h3>Planned modules</h3><ul class="module-list">
+      ${p.modules.map(([name,d])=>`<li>🗺️ <span><b>${esc(name)}</b> — ${esc(d)}</span></li>`).join("")}
+    </ul></div>`;
+}
+
+function renderMembers(){
+  const el = document.getElementById("view-members");
+  const groups = {od:[], brand:[], ops:[]};
+  DATA.members.forEach(m=>groups[m.corner].push(m));
+  const section = (label,key)=>`<h3 style="margin:18px 0 8px; color:${CORNER_COLOR[key]}; text-transform:uppercase; font-size:11.5px; letter-spacing:0.08em;">${label}</h3>
+    <div class="grid grid-2">${groups[key].map(m=>`
+      <div class="crew-card">
+        <div class="avatar" style="background:linear-gradient(135deg, var(--ink-navy-3), ${CORNER_COLOR[key]});">${initials(m.name)}</div>
+        <div class="crew-meta"><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role)}</div>
+          <div class="xp-bar"><div class="xp-fill" style="width:${m.xp}%"></div></div>
+        </div>
+        <div class="bounty">฿ ${esc(m.bounty)}</div>
+      </div>`).join("")}</div>`;
+  el.innerHTML = `<div class="page-head"><h1>🏴 MC Members — The Crew</h1><p>Every member's profile, XP and bounty. XP and bounty formulas are configurable in Settings once the task engine is live.</p></div>`
+    + section("OD Corner","od") + section("Brand Corner","brand") + section("OPS Corner","ops");
+}
+
+function renderSettings(el){
+  el.innerHTML = `
+    <div class="page-head"><h1>⚙️ Settings</h1><p>Data sources, roster and scoring configuration.</p></div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>EXPA live data</h3>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6;">
+          Status: <b style="color:var(--status-warning)">not connected yet</b>.<br>
+          Edit <code>EXPA_CONFIG</code> and <code>mapExpaResponse()</code> near the top of this file's script once you've confirmed the real EXPA endpoint, auth header and query shape — then set <code>enabled: true</code>.<br><br>
+          Do not commit a real token into this file if the repo is public. Prefer a GitHub Actions workflow that writes a <code>data.json</code> this page fetches instead.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Team roster</h3>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6;">
+          Current structure (Dec 2026 replanning): Oualid — OD Head · Othman — Brand &amp; Finance Head · Wadie — OPS Head · Imen and Ikhlass keep their posts.<br><br>
+          Adding, removing or re-assigning members without touching code requires a small backend — planned for the next build pass, once the core views above are confirmed.
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ---------- router ---------- */
+const ROUTES = ["overview","od","brand","ops","national","members","lcs","meetings","missions","reports","settings"];
+function navigate(route){
+  if(!ROUTES.includes(route)) route = "overview";
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+route).classList.add("active");
+  document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active", n.dataset.route===route));
+  if(route==="national") renderNationalDeepDive();
+}
+document.getElementById("navlist").addEventListener("click", e=>{
+  const item = e.target.closest(".navitem");
+  if(!item) return;
+  location.hash = item.dataset.route;
+});
+window.addEventListener("hashchange", ()=> navigate(location.hash.slice(1)));
+
+function renderAll(){
+  renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderOrgHealth();
+  renderAlerts(); renderLcHealthMini(); renderCrewBar(); renderDayCounter();
+  renderMembers();
+  ["od","brand","ops","lcs","meetings","missions","reports"].forEach(renderPlaceholder);
+  renderSettings(document.getElementById("view-settings"));
+  navigate(location.hash ? location.hash.slice(1) : "overview");
+}
+
+(async function init(){
+  renderAll(); // paint immediately with sample data
+  const live = await fetchExpaData();
+  if(live){
+    DATA = live;
+    const note = document.getElementById("dataNote");
+    note.textContent = "✓ Live from EXPA";
+    note.style.color = "var(--status-good)";
+    note.style.background = "rgba(10,172,35,0.1)";
+    note.style.borderColor = "rgba(10,172,35,0.3)";
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
