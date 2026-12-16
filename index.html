@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     color-scheme: dark;
@@ -71,6 +72,33 @@
   .avatar{width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg, var(--ink-navy-3), var(--gold-dim)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--gold-bright); border:1px solid var(--hairline);}
   .profile-chip .name{font-size:12.5px; font-weight:600;}
   .profile-chip .role{font-size:10.5px; color:var(--text-faint);}
+  .profile-chip .signout{margin-left:6px; font-size:10.5px; color:var(--text-faint); text-decoration:underline; cursor:pointer; background:none; border:none; font-family:inherit;}
+  .profile-chip .signout:hover{color:var(--text-primary);}
+
+  /* ---- auth gate ---- */
+  #authGate{position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse 900px 600px at 50% 0%, rgba(27,66,104,0.75), var(--ink-navy-0) 70%);}
+  #authGate .box{max-width:380px; width:92%; text-align:center; background:var(--surface-card-hi); border:1px solid var(--hairline); border-radius:16px; padding:36px 30px;}
+  #authGate .wordmark{font-size:24px; font-weight:700; color:var(--gold-bright); margin-bottom:4px;}
+  #authGate .tagline{font-size:11.5px; color:var(--text-faint); font-style:italic; margin-bottom:22px;}
+  #authGate button.google-btn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:11px 16px; border-radius:8px; border:1px solid var(--hairline); background:var(--parchment); color:#1b1b1b; font-weight:700; font-size:13.5px; cursor:pointer;}
+  #authGate button.google-btn:hover{filter:brightness(0.96);}
+  #authGate .sub{margin-top:14px; font-size:11px; color:var(--text-faint); line-height:1.5;}
+  #authGate .err{margin-top:12px; font-size:11.5px; color:var(--status-critical);}
+
+  /* ---- rituals & tasks (DB-backed) ---- */
+  .form-row{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-bottom:14px;}
+  .form-row label{display:flex; flex-direction:column; gap:4px; font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.04em;}
+  .form-row input, .form-row select{padding:7px 9px; border-radius:6px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:var(--text-primary); font-family:inherit; font-size:12.5px;}
+  .btn-gold{padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright)); color:var(--ink-navy-0); font-weight:700; font-size:12.5px;}
+  .btn-ghost{padding:6px 12px; border-radius:6px; border:1px solid var(--hairline); background:transparent; color:var(--text-secondary); cursor:pointer; font-size:11.5px;}
+  .btn-ghost:hover{color:var(--text-primary); border-color:var(--gold-dim);}
+  .tag-pill{display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.03em;}
+  .tag-self{background:rgba(37,125,224,0.18); color:var(--series-ops);}
+  .tag-assigned{background:rgba(224,180,84,0.18); color:var(--gold-bright);}
+  .tag-status{margin-left:6px;}
+  .occ-row{display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--hairline); font-size:12px; flex-wrap:wrap;}
+  .occ-row:last-child{border-bottom:none;}
 
   .view{display:none;}
   .view.active{display:block;}
@@ -181,6 +209,18 @@
 </style>
 </head>
 <body>
+<div id="authGate" style="display:none;">
+  <div class="box">
+    <div class="wordmark">⚓ HAKI</div>
+    <div class="tagline">The Grand Line · MC Command Center</div>
+    <button class="google-btn" id="googleSignInBtn">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4c-7.5 0-13.9 4.2-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5c-2 1.4-4.7 2.3-7.7 2.3-5.2 0-9.6-3.3-11.2-8l-6.6 5.1C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.5 5.5C41.1 36 44 30.6 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>
+      Sign in with Google
+    </button>
+    <div class="sub">Only <b>@aiesec.net</b> accounts can sign in. First time signing in creates your HAKI account automatically.</div>
+    <div class="err" id="authErr" style="display:none;"></div>
+  </div>
+</div>
 <div class="app">
 
   <nav class="sidebar">
@@ -212,8 +252,9 @@
         <div class="bar-track"><div class="bar-fill" id="crewBar" style="width:0%"></div></div>
       </div>
       <div class="profile-chip">
-        <div class="avatar">OM</div>
-        <div><div class="name">Oualid Mejdoubi</div><div class="role">MCVP OD&amp;TM · OD Head</div></div>
+        <div class="avatar" id="profileAvatar">—</div>
+        <div><div class="name" id="profileName">—</div><div class="role" id="profileRole">—</div></div>
+        <button class="signout" id="signOutBtn">Sign out</button>
       </div>
     </div>
 
@@ -429,6 +470,204 @@ async function fetchEssenceData(){
   }catch(e){
     return null;
   }
+}
+
+/* ======================================================================
+   SUPABASE — accounts, rituals, tasks, reports
+   ----------------------------------------------------------------------
+   Project: haki-dashboard. The anon/publishable key below is safe to ship
+   in client-side code (that's what it's for) as long as every table has
+   Row Level Security policies, which this project does — see the schema
+   migration run in the Supabase SQL Editor. Sign-in is Google OAuth,
+   restricted to @aiesec.net accounts (the Google Cloud OAuth consent
+   screen is set to "Internal", so no one outside the org can even reach
+   the consent screen).
+   ====================================================================== */
+const SUPABASE_URL = "https://navthmuhaxbquhsnltir.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_iEovT0QTwdnReVwem_ktXg__Es2Q13N";
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let CURRENT_SESSION = null;
+let CURRENT_MEMBER = null;      // row from public.members for the signed-in user
+let MEMBERS_CACHE = [];         // all members, for name lookups / assignment dropdowns
+const memberName = id => { const m = MEMBERS_CACHE.find(x=>x.id===id); return m ? (m.full_name || m.email) : "—"; };
+
+function showAuthGate(show){ document.getElementById("authGate").style.display = show ? "flex" : "none"; }
+
+async function signInWithGoogle(){
+  await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: location.href.split("#")[0],
+      scopes: "https://www.googleapis.com/auth/calendar.events",
+      queryParams: { access_type: "offline", prompt: "consent" }
+    }
+  });
+}
+async function signOut(){ await sb.auth.signOut(); location.reload(); }
+
+// Ensures a public.members row exists for this auth user. A DB trigger
+// (on_auth_user_created) inserts one automatically on first sign-in, but
+// the trigger can momentarily race the client — so we retry briefly.
+async function loadCurrentMember(userId){
+  for(let i=0;i<6;i++){
+    const { data, error } = await sb.from("members").select("*").eq("id", userId).maybeSingle();
+    if(data) return data;
+    await new Promise(r=>setTimeout(r, 400));
+  }
+  return null;
+}
+
+async function loadAllMembers(){
+  const { data, error } = await sb.from("members").select("*").order("full_name");
+  MEMBERS_CACHE = data || [];
+}
+
+async function initAuth(){
+  if(!sb){
+    showAuthGate(true);
+    document.getElementById("googleSignInBtn").style.display = "none";
+    document.getElementById("authErr").style.display = "block";
+    document.getElementById("authErr").textContent = "Couldn't load the sign-in library (a script from a CDN failed to load). Check your internet connection and refresh the page.";
+    return false;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){
+    showAuthGate(true);
+    document.getElementById("googleSignInBtn").addEventListener("click", signInWithGoogle);
+    return false;
+  }
+  CURRENT_SESSION = session;
+  // provider_token (Google access token) is only present right after OAuth
+  // redirect; Supabase doesn't keep refreshing it server-side. If a Google
+  // Calendar sync call fails later with 401, the fix is simply to sign out
+  // and back in — noted in the Rituals UI.
+  if(session.provider_token) sessionStorage.setItem("google_provider_token", session.provider_token);
+  CURRENT_MEMBER = await loadCurrentMember(session.user.id);
+  if(!CURRENT_MEMBER){
+    document.getElementById("authErr").style.display = "block";
+    document.getElementById("authErr").textContent = "Signed in, but your account row hasn't appeared yet — refresh in a few seconds.";
+    showAuthGate(true);
+    return false;
+  }
+  await loadAllMembers();
+  showAuthGate(false);
+  document.getElementById("profileAvatar").textContent = initials(CURRENT_MEMBER.full_name || CURRENT_MEMBER.email);
+  document.getElementById("profileName").textContent = CURRENT_MEMBER.full_name || CURRENT_MEMBER.email;
+  document.getElementById("profileRole").textContent = CURRENT_MEMBER.role === "mcp" ? "MCP · full access" : CURRENT_MEMBER.role === "corner_head" ? "Corner Head" : "Member";
+  document.getElementById("signOutBtn").addEventListener("click", signOut);
+  return true;
+}
+const isLead = () => CURRENT_MEMBER && (CURRENT_MEMBER.role === "mcp" || CURRENT_MEMBER.role === "corner_head");
+
+/* ---------- Google Calendar sync ---------- */
+async function syncRitualToGoogleCalendar(ritual){
+  const token = sessionStorage.getItem("google_provider_token");
+  if(!token){
+    alert("No Google Calendar access token on this session. Sign out and sign in again (Google only shares this token right after login), then try syncing again.");
+    return false;
+  }
+  const now = new Date();
+  const start = new Date(now);
+  if(ritual.time_of_day){
+    const [h,m] = ritual.time_of_day.split(":");
+    start.setHours(+h, +m, 0, 0);
+  }
+  if(ritual.frequency === "weekly" && ritual.day_of_week !== null && ritual.day_of_week !== undefined){
+    const diff = (Number(ritual.day_of_week) - start.getDay() + 7) % 7;
+    start.setDate(start.getDate() + diff);
+  }
+  const end = new Date(start.getTime() + 30*60000);
+  const recurrence = ritual.frequency === "daily" ? ["RRULE:FREQ=DAILY"]
+    : ritual.frequency === "weekly" ? ["RRULE:FREQ=WEEKLY"]
+    : ritual.frequency === "monthly" ? ["RRULE:FREQ=MONTHLY"]
+    : undefined;
+  const event = {
+    summary: "HAKI — " + ritual.title,
+    description: ritual.description || "Synced from the HAKI Dashboard.",
+    start: { dateTime: start.toISOString() },
+    end: { dateTime: end.toISOString() },
+    recurrence,
+    reminders: { useDefault:false, overrides:[{ method:"popup", minutes:10 }] }
+  };
+  try{
+    const res = await fetch("https://www.googleapis.com/calendar/v3/events", {
+      method:"POST",
+      headers:{ "Authorization":"Bearer "+token, "Content-Type":"application/json" },
+      body: JSON.stringify(event)
+    });
+    const json = await res.json();
+    if(!res.ok) throw new Error(json.error && json.error.message || ("HTTP "+res.status));
+    await sb.from("rituals").update({ google_calendar_event_id: json.id }).eq("id", ritual.id);
+    return true;
+  }catch(e){
+    alert("Google Calendar sync failed: " + e.message);
+    return false;
+  }
+}
+
+/* ---------- Rituals DB helpers ---------- */
+async function dbFetchRituals(){
+  const { data } = await sb.from("rituals").select("*").order("created_at", { ascending:false });
+  return data || [];
+}
+async function dbFetchOccurrences(ritualIds){
+  if(!ritualIds.length) return [];
+  const { data } = await sb.from("ritual_occurrences").select("*").in("ritual_id", ritualIds).order("occurs_at", { ascending:false });
+  return data || [];
+}
+async function dbCreateRitual({ title, description, frequency, day_of_week, time_of_day }){
+  const { error } = await sb.from("rituals").insert({
+    owner_id: CURRENT_MEMBER.id, title, description, frequency,
+    day_of_week: day_of_week===""?null:day_of_week, time_of_day: time_of_day || null
+  });
+  return !error;
+}
+
+/* ---------- Tasks DB helpers ---------- */
+async function dbFetchTasks(){
+  const { data } = await sb.from("tasks").select("*").order("created_at", { ascending:false });
+  return data || [];
+}
+async function dbCreateTask({ title, description, corner, assigned_to, due_date }){
+  const { error } = await sb.from("tasks").insert({
+    title, description, corner, assigned_to,
+    assigned_by: assigned_to === CURRENT_MEMBER.id ? null : CURRENT_MEMBER.id,
+    due_date: due_date || null
+  });
+  return !error;
+}
+async function dbUpdateTaskStatus(taskId, status){
+  const { error } = await sb.from("tasks").update({ status }).eq("id", taskId);
+  return !error;
+}
+
+/* ---------- Report upload (shared by rituals & tasks) ---------- */
+async function uploadReport(file, { ritual_occurrence_id, task_id }){
+  const path = `${CURRENT_MEMBER.id}/${Date.now()}_${file.name}`;
+  const { error: upErr } = await sb.storage.from("reports").upload(path, file);
+  if(upErr){ alert("Upload failed: " + upErr.message); return null; }
+  const { data: report, error: repErr } = await sb.from("reports").insert({
+    file_path: path, file_name: file.name, file_type: file.type, uploaded_by: CURRENT_MEMBER.id
+  }).select().single();
+  if(repErr){ alert("Could not save report record: " + repErr.message); return null; }
+  if(ritual_occurrence_id){
+    await sb.from("ritual_occurrences").update({ report_id: report.id, status:"pending_validation" }).eq("id", ritual_occurrence_id);
+  }
+  if(task_id){
+    await sb.from("tasks").update({ report_id: report.id, status:"pending_validation" }).eq("id", task_id);
+  }
+  return report;
+}
+async function validateOccurrence(occId){
+  await sb.from("ritual_occurrences").update({ status:"done" }).eq("id", occId);
+  const { data: rep } = await sb.from("ritual_occurrences").select("report_id").eq("id", occId).maybeSingle();
+  if(rep && rep.report_id) await sb.from("reports").update({ validated_by: CURRENT_MEMBER.id, validated_at: new Date().toISOString() }).eq("id", rep.report_id);
+}
+async function validateTask(taskId){
+  await sb.from("tasks").update({ status:"completed" }).eq("id", taskId);
+  const { data: t } = await sb.from("tasks").select("report_id").eq("id", taskId).maybeSingle();
+  if(t && t.report_id) await sb.from("reports").update({ validated_by: CURRENT_MEMBER.id, validated_at: new Date().toISOString() }).eq("id", t.report_id);
 }
 
 /* ============== SAMPLE DATA (shown until EXPA is wired and enabled) ============== */
@@ -835,49 +1074,108 @@ function renderLCs(){
     </div>`;
 }
 
-/* ---------- render: Meetings & Rituals ---------- */
-function renderMeetings(){
+/* ---------- render: Meetings & Rituals (real, DB-backed) ---------- */
+async function renderMeetings(){
   const el = document.getElementById("view-meetings");
-  const rows = DETAIL.rituals.map(r=>`
-    <div class="ritual-row">
-      <div class="ritual-name">${esc(r.name)}<div style="font-size:10px; color:var(--text-faint); font-weight:400;">${esc(r.owner)}</div></div>
-      <div class="ritual-cadence">${esc(r.cadence)}</div>
-      <div style="width:150px;"><div class="mini-bar"><div style="width:${r.completion}%; background:${r.completion>=90?'var(--status-good)':r.completion>=70?'var(--status-warning)':'var(--status-critical)'};"></div></div></div>
-      <div class="tabular" style="width:36px; text-align:right; font-weight:700; color:${r.completion>=90?'var(--status-good)':r.completion>=70?'var(--status-warning)':'var(--status-critical)'};">${r.completion}%</div>
-      <div class="tabular" style="width:84px; text-align:right; font-size:11px; color:var(--text-faint);">next ${r.next}</div>
-    </div>`).join("");
-  const overdue = DETAIL.rituals.filter(r=>r.completion<75);
-  el.innerHTML = pageHead("meetings") + `
-    <div class="card" style="margin-bottom:14px;"><h3>Ritual calendar &amp; completion rate</h3>${rows}</div>
-    <div class="card"><h3>Overdue ritual alerts</h3>
-      ${overdue.length ? overdue.map(r=>`<div class="alert-row"><div class="alert-dot" style="background:var(--status-warning);"></div><div><div class="alert-title">${esc(r.name)} — completion below 75%</div><div class="alert-meta">Owner: ${esc(r.owner)} · ${r.completion}% this cycle</div></div></div>`).join("") : `<div style="font-size:12.5px; color:var(--text-faint);">All rituals above threshold.</div>`}
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("meetings") + `<div class="card">Sign in to see rituals.</div>`; return; }
+  const rituals = await dbFetchRituals();
+  const occs = await dbFetchOccurrences(rituals.map(r=>r.id));
+  const freqLabel = { daily:"Daily", weekly:"Weekly", monthly:"Monthly", once:"One-off" };
+  const dayLabel = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const rows = rituals.map(r=>{
+    const mine = occs.filter(o=>o.ritual_id===r.id).slice(0,3);
+    const cadence = freqLabel[r.frequency] + (r.frequency==="weekly" && r.day_of_week!=null ? " · "+dayLabel[r.day_of_week] : "") + (r.time_of_day ? " · "+r.time_of_day.slice(0,5) : "");
+    const occHtml = mine.length ? mine.map(o=>`
+      <div class="occ-row">
+        <span class="tabular" style="color:var(--text-faint); width:84px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
+        <span class="tag-pill" style="background:${o.status==='done'?'rgba(10,172,35,0.18)':o.status==='pending_validation'?'rgba(224,180,84,0.18)':'rgba(220,60,61,0.18)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--status-critical)'};">${o.status.replace('_',' ')}</span>
+        ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderMeetings)">Validate</button>` : ""}
+      </div>`).join("") : `<div style="font-size:11px; color:var(--text-faint); padding:4px 0;">No occurrences logged yet.</div>`;
+    const canSync = r.owner_id === CURRENT_MEMBER.id;
+    return `<div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style=\"color:var(--status-good);\">synced to Calendar</span>':''}</div></div>
+        <div style="display:flex; gap:6px;">
+          ${canSync ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderMeetings)">Sync to Google Calendar</button>` : ""}
+          <label class="btn-gold" style="cursor:pointer;">Submit report &amp; mark done<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); renderMeetings(); })(event)"></label>
+        </div>
+      </div>
+      <div style="margin-top:8px;">${occHtml}</div>
     </div>`;
+  }).join("") || `<div class="card">No rituals yet — add one below.</div>`;
+  el.innerHTML = pageHead("meetings") + `
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Add a ritual</h3>
+      <div class="form-row">
+        <label>Title<input id="ritTitle" placeholder="e.g. Weekly O2O"></label>
+        <label>Frequency<select id="ritFreq"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="once">One-off</option></select></label>
+        <label>Day<select id="ritDay"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select></label>
+        <label>Time<input id="ritTime" type="time" value="10:00"></label>
+        <button class="btn-gold" id="ritAddBtn">Add ritual</button>
+      </div>
+      <div style="font-size:11px; color:var(--text-faint);">Each member adds their own rituals here. "Sync to Google Calendar" pushes it to your own Google Calendar with a 10-minute-before reminder — you'll need to have signed in recently for this to work (Google only shares the calendar token right after sign-in).</div>
+    </div>
+    ${rows}`;
+  document.getElementById("ritAddBtn").addEventListener("click", async ()=>{
+    const title = document.getElementById("ritTitle").value.trim();
+    if(!title) return;
+    await dbCreateRitual({
+      title, description:"", frequency: document.getElementById("ritFreq").value,
+      day_of_week: document.getElementById("ritDay").value, time_of_day: document.getElementById("ritTime").value
+    });
+    renderMeetings();
+  });
 }
 
-/* ---------- render: Missions & Tasks (kanban) ---------- */
-function renderMissions(){
+/* ---------- render: Missions & Tasks (real, DB-backed) ---------- */
+async function renderMissions(){
   const el = document.getElementById("view-missions");
-  const cols = [["not-started","Not Started"],["in-progress","In Progress"],["under-review","Under Review"],["completed","Completed"],["blocked / overdue","Blocked / Overdue"]];
-  const grouped = { "not-started":[], "in-progress":[], "under-review":[], "completed":[], "blocked / overdue":[] };
-  DETAIL.tasks.forEach(t=>{
-    const key = (t.status==="blocked"||t.status==="overdue") ? "blocked / overdue" : t.status;
-    (grouped[key]||grouped["not-started"]).push(t);
-  });
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("missions") + `<div class="card">Sign in to see tasks.</div>`; return; }
+  const tasks = await dbFetchTasks();
+  const cols = [["todo","Not Started"],["in_progress","In Progress"],["pending_validation","Pending Validation"],["completed","Completed"]];
+  const grouped = { todo:[], in_progress:[], pending_validation:[], completed:[] };
+  tasks.forEach(t=> (grouped[t.status]||grouped.todo).push(t));
   const kanban = cols.map(([key,label])=>{
-    const color = key==="completed"?"var(--status-good)":key==="blocked / overdue"?"var(--status-critical)":key==="under-review"?"var(--status-warning)":key==="in-progress"?"var(--series-ops)":"var(--ink-navy-3)";
-    const items = grouped[key].map(t=>`
-      <div class="ktask">
+    const color = key==="completed"?"var(--status-good)":key==="pending_validation"?"var(--status-warning)":key==="in_progress"?"var(--series-ops)":"var(--ink-navy-3)";
+    const items = grouped[key].map(t=>{
+      const self = !t.assigned_by;
+      const mineToAct = t.assigned_to === CURRENT_MEMBER.id;
+      return `<div class="ktask">
         <div class="ttl">${esc(t.title)}</div>
-        <div class="meta"><span class="corner-tag tag-${t.corner}">${t.corner.toUpperCase()}</span><span>due ${t.due}</span></div>
-        <div style="font-size:10px; color:var(--text-faint); margin-top:3px;">${esc(t.owner)}</div>
-      </div>`).join("");
+        <div class="meta"><span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span><span>${t.due_date||"no due date"}</span></div>
+        <div style="font-size:10px; color:var(--text-faint); margin-top:3px;">${esc(memberName(t.assigned_to))} <span class="tag-pill ${self?'tag-self':'tag-assigned'}">${self?'self-created':'assigned by '+esc(memberName(t.assigned_by))}</span></div>
+        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+          ${mineToAct && key==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderMissions)">Start</button>` : ""}
+          ${mineToAct && key==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderMissions(); })(event)"></label>` : ""}
+          ${key==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderMissions)">Validate &amp; complete</button>` : ""}
+        </div>
+      </div>`;
+    }).join("");
     return `<div><div class="kcol-head" style="background:${color};">${esc(label)} · ${grouped[key].length}</div><div class="kcol-body">${items||'<div style="font-size:11px; color:var(--text-faint); padding:6px;">—</div>'}</div></div>`;
   }).join("");
-  el.innerHTML = pageHead("missions") + `<div class="kanban">${kanban}</div>
-    <div class="card placeholder-card" style="margin-top:14px;"><h3>Still being charted</h3><ul class="module-list">
-      <li>🗺️ <span><b>Validation workflow</b> — a task is not auto-completed by its deadline or by its owner alone; the corner head validates it</span></li>
-      <li>🗺️ <span><b>Audit trail</b> — full history per task</span></li>
-    </ul></div>`;
+  const memberOptions = MEMBERS_CACHE.map(m=>`<option value="${m.id}" ${m.id===CURRENT_MEMBER.id?'selected':''}>${esc(m.full_name||m.email)}</option>`).join("");
+  el.innerHTML = pageHead("missions") + `
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Add a task</h3>
+      <div class="form-row">
+        <label>Title<input id="taskTitle" placeholder="e.g. Finalize report"></label>
+        <label>Corner<select id="taskCorner"><option value="od">OD</option><option value="brand">Brand</option><option value="ops">OPS</option></select></label>
+        <label>Assign to<select id="taskAssignee">${memberOptions}</select></label>
+        <label>Due date<input id="taskDue" type="date"></label>
+        <button class="btn-gold" id="taskAddBtn">Add task</button>
+      </div>
+      <div style="font-size:11px; color:var(--text-faint);">Assign to yourself for a self-created task, or to a teammate (you'll show as "assigned by" you). Completing a task requires a submitted report, then validation by the corner head / MCP.</div>
+    </div>
+    <div class="kanban">${kanban}</div>`;
+  document.getElementById("taskAddBtn").addEventListener("click", async ()=>{
+    const title = document.getElementById("taskTitle").value.trim();
+    if(!title) return;
+    await dbCreateTask({
+      title, description:"", corner: document.getElementById("taskCorner").value,
+      assigned_to: document.getElementById("taskAssignee").value, due_date: document.getElementById("taskDue").value
+    });
+    renderMissions();
+  });
 }
 
 /* ---------- render: Reports & Analytics ---------- */
@@ -987,6 +1285,8 @@ function renderAll(){
 }
 
 (async function init(){
+  const authed = await initAuth();
+  if(!authed) return; // auth gate is showing; nothing else renders until signed in
   renderAll(); // paint immediately with sample data
   const note = document.getElementById("dataNote");
 
