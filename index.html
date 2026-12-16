@@ -442,10 +442,10 @@ const SAMPLE = {
   },
   corners: { od:{score:71}, brand:{score:64}, ops:{score:78} },
   team: { executionRate:79, completed:182, overdue:23, blocked:7 },
-  org: { activeLCs:10, atRisk:2, coachingCompletion:65, ritualCompletion:72,
-    lcHealth:[ {name:"Rabat", score:88},{name:"Casablanca", score:81},{name:"Kénitra", score:74},{name:"Marrakech", score:69},{name:"Fès", score:52},{name:"Tanger", score:46} ] },
+  org: { activeLCs:9, atRisk:2, coachingCompletion:65, ritualCompletion:72,
+    lcHealth:[ {name:"Rabat", score:88},{name:"Casablanca", score:81},{name:"Marrakech", score:74},{name:"Agadir", score:69},{name:"Tangier", score:52},{name:"El Jadida", score:46} ] },
   alerts: [
-    {level:"critical", title:"LC Fès — retention below configured target", meta:"OD Corner · follow-up overdue 6 days"},
+    {level:"critical", title:"LC El Jadida — retention below configured target", meta:"OD Corner · follow-up overdue 6 days"},
     {level:"serious", title:"oGV product — no realized exchange in 2 weeks", meta:"OPS Corner · Mouhamed Lachhab"},
     {level:"warning", title:"3 partnership prospects with no contact in 10+ days", meta:"Brand Corner · BD pipeline · Nizar"},
     {level:"warning", title:"2 coaching sessions overdue this month", meta:"OD Corner · coaching tracker"},
@@ -468,29 +468,41 @@ const SAMPLE = {
 
 /* ============== DETAIL SAMPLE DATA for OD / Brand / OPS / LCs / Meetings / Missions ============== */
 const DETAIL = {
+  // LC names are the 9 real active LCs as confirmed. Scores/dims/coaching/
+  // recruitment numbers below are still PLACEHOLDER SAMPLE data — not to be
+  // read as real — pending the OD data source to be connected.
   lcs: [
     { name:"Rabat", score:88, tier:"healthy", dims:{front:90,back:84,membership:92,leadership:88,exchange:86,financial:88}, members:34, atRisk:false },
     { name:"Casablanca", score:81, tier:"healthy", dims:{front:85,back:78,membership:80,leadership:83,exchange:79,financial:81}, members:41, atRisk:false },
-    { name:"Kénitra", score:74, tier:"support-needed", dims:{front:76,back:70,membership:75,leadership:72,exchange:78,financial:73}, members:22, atRisk:false },
+    { name:"Agadir", score:76, tier:"support-needed", dims:{front:78,back:72,membership:77,leadership:74,exchange:80,financial:75}, members:24, atRisk:false },
     { name:"Marrakech", score:69, tier:"support-needed", dims:{front:70,back:62,membership:71,leadership:68,exchange:74,financial:68}, members:19, atRisk:false },
-    { name:"Fès", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
-    { name:"Tanger", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
+    { name:"Meknes", score:64, tier:"support-needed", dims:{front:66,back:58,membership:65,leadership:62,exchange:68,financial:60}, members:17, atRisk:false },
+    { name:"Ben Guerir", score:58, tier:"support-needed", dims:{front:60,back:52,membership:59,leadership:56,exchange:62,financial:55}, members:14, atRisk:false },
+    { name:"Oujda", score:55, tier:"at-risk", dims:{front:57,back:48,membership:54,leadership:52,exchange:60,financial:54}, members:12, atRisk:true },
+    { name:"Tangier", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
+    { name:"El Jadida", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
   ],
   coaching: [
     { lc:"Rabat", coach:"Oualid Mejdoubi", last:"2026-11-28", next:"2026-12-19", status:"on-track" },
     { lc:"Casablanca", coach:"Salah Eddine Ait Moussa", last:"2026-12-02", next:"2026-12-16", status:"on-track" },
-    { lc:"Kénitra", coach:"Meryem Ahjir", last:"2026-11-20", next:"2026-12-11", status:"overdue" },
+    { lc:"Agadir", coach:"Meryem Ahjir", last:"2026-11-25", next:"2026-12-16", status:"on-track" },
     { lc:"Marrakech", coach:"Oualid Mejdoubi", last:"2026-11-30", next:"2026-12-21", status:"on-track" },
-    { lc:"Fès", coach:"Salah Eddine Ait Moussa", last:"2026-11-05", next:"2026-12-03", status:"overdue" },
-    { lc:"Tanger", coach:"Meryem Ahjir", last:"2026-11-26", next:"2026-12-17", status:"on-track" }
+    { lc:"Meknes", coach:"Meryem Ahjir", last:"2026-11-22", next:"2026-12-13", status:"overdue" },
+    { lc:"Ben Guerir", coach:"Salah Eddine Ait Moussa", last:"2026-11-27", next:"2026-12-18", status:"on-track" },
+    { lc:"Oujda", coach:"Meryem Ahjir", last:"2026-11-20", next:"2026-12-11", status:"overdue" },
+    { lc:"Tangier", coach:"Meryem Ahjir", last:"2026-11-26", next:"2026-12-17", status:"on-track" },
+    { lc:"El Jadida", coach:"Salah Eddine Ait Moussa", last:"2026-11-05", next:"2026-12-03", status:"overdue" }
   ],
   recruitment: [
     { lc:"Rabat", applicants:142, accepted:68, active:61, conv:48 },
     { lc:"Casablanca", applicants:168, accepted:74, active:65, conv:44 },
-    { lc:"Kénitra", applicants:84, accepted:33, active:27, conv:39 },
+    { lc:"Agadir", applicants:96, accepted:39, active:32, conv:41 },
     { lc:"Marrakech", applicants:71, accepted:24, active:18, conv:34 },
-    { lc:"Fès", applicants:39, accepted:9, active:6, conv:23 },
-    { lc:"Tanger", applicants:28, accepted:6, active:4, conv:21 }
+    { lc:"Meknes", applicants:58, accepted:19, active:15, conv:33 },
+    { lc:"Ben Guerir", applicants:45, accepted:13, active:10, conv:29 },
+    { lc:"Oujda", applicants:33, accepted:8, active:5, conv:24 },
+    { lc:"Tangier", applicants:28, accepted:6, active:4, conv:21 },
+    { lc:"El Jadida", applicants:21, accepted:4, active:3, conv:19 }
   ],
   bdPipeline: {
     stages:["Lead","Qualified","Contacted","Meeting set","Proposal sent","Negotiation","Verbal yes","Contract sent","Signed","Invoiced","Collected"],
@@ -527,10 +539,10 @@ const DETAIL = {
     { title:"Launch December oGTa activation at FSJES Rabat", owner:"Mouhamed Lachhab", corner:"ops", status:"in-progress", due:"2026-12-18" },
     { title:"Finalize KICKOFF 26 delegate logistics", owner:"Oualid Mejdoubi", corner:"od", status:"under-review", due:"2026-12-17" },
     { title:"Close Maroc Telecom partnership contract", owner:"Nizar Bouajaji", corner:"brand", status:"in-progress", due:"2026-12-20" },
-    { title:"Fès LC emergency support plan", owner:"Salah Eddine Ait Moussa", corner:"od", status:"overdue", due:"2026-12-10" },
+    { title:"El Jadida LC emergency support plan", owner:"Salah Eddine Ait Moussa", corner:"od", status:"overdue", due:"2026-12-10" },
     { title:"December Instagram content calendar", owner:"Ikhlass Choukri", corner:"brand", status:"completed", due:"2026-12-05" },
     { title:"iGV partner-entity outreach — 3 new countries", owner:"Mouhamed Kahri", corner:"ops", status:"not-started", due:"2026-12-23" },
-    { title:"Coaching session — Kénitra LCP", owner:"Meryem Ahjir", corner:"od", status:"overdue", due:"2026-12-11" },
+    { title:"Coaching session — Oujda LCP", owner:"Meryem Ahjir", corner:"od", status:"overdue", due:"2026-12-11" },
     { title:"National performance campaign — week 7 report", owner:"Wadie", corner:"ops", status:"blocked", due:"2026-12-15" },
     { title:"Q4 MC financial reconciliation", owner:"Othman", corner:"brand", status:"not-started", due:"2026-12-29" },
     { title:"Recruitment conversion audit — all LCs", owner:"Meryem Ahjir", corner:"od", status:"in-progress", due:"2026-12-22" }
@@ -705,6 +717,9 @@ function pageHead(key, extraHtml){
   const p = PLACEHOLDERS[key];
   return `<div class="page-head"><h1>${p.title}</h1><p>${esc(p.desc)}</p>${p.head? `<div style="margin-top:6px; font-size:11.5px; color:var(--text-faint);">${esc(p.head)}</div>`:""}</div>${extraHtml||""}`;
 }
+// Numbers below are still illustrative placeholders, not real figures — shown
+// until a confirmed data source is wired in for this corner.
+const pendingDataBanner = (label) => `<div class="coming-banner" style="color:var(--status-warning); border-color:rgba(251,179,21,0.3); background:rgba(251,179,21,0.08);">⏳ ${esc(label)} numbers below are placeholder samples, not real figures — waiting on the confirmed data source.</div>`;
 const tierLabel = t => t.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 const scoreColor = s => s>=80 ? "var(--status-good)" : s>=65 ? "var(--status-warning)" : s>=55 ? "var(--status-serious)" : "var(--status-critical)";
 const statusDisplay = { "not-started":["Not Started","var(--text-faint)"], "in-progress":["In Progress","var(--series-ops)"], "under-review":["Under Review","var(--status-warning)"], "completed":["Completed","var(--status-good)"], "blocked":["Blocked","var(--status-critical)"], "overdue":["Overdue","var(--status-serious)"] };
@@ -723,7 +738,7 @@ function renderOD(){
   const recruitRows = DETAIL.recruitment.map(r=>`
     <tr><td class="nm-cell">${esc(r.lc)}</td><td class="tabular">${fmt(r.applicants)}</td><td class="tabular">${fmt(r.accepted)}</td><td class="tabular">${fmt(r.active)}</td>
       <td style="display:flex; align-items:center; gap:8px;"><div class="mini-bar" style="flex:1;"><div style="width:${r.conv}%; background:var(--series-od);"></div></div><span class="tabular">${r.conv}%</span></td></tr>`).join("");
-  el.innerHTML = pageHead("od") + `
+  el.innerHTML = pageHead("od", pendingDataBanner("OD")) + `
     <div class="section-sub">LC Growth Path — health score across 6 dimensions</div>
     <div class="card" style="margin-bottom:14px;">
       <table class="dtable"><thead><tr><th>LC</th><th>Tier</th><th>Score</th><th>Members</th></tr></thead><tbody>${lcRows}</tbody></table>
@@ -757,7 +772,7 @@ function renderBrand(){
     </div>`).join("");
   const totalValue = bd.prospects.reduce((a,p)=>a+p.value,0);
   const collected = bd.prospects.filter(p=>p.stage>=11).reduce((a,p)=>a+p.value,0);
-  el.innerHTML = pageHead("brand") + `
+  el.innerHTML = pageHead("brand", pendingDataBanner("BD pipeline")) + `
     <div class="grid grid-3" style="margin-bottom:14px;">
       <div class="card"><h3>Pipeline value</h3><div class="kpi-value tabular">${fmt(totalValue)} MAD</div><div class="kpi-target">across ${bd.prospects.length} active prospects</div></div>
       <div class="card"><h3>Collected</h3><div class="kpi-value tabular" style="color:var(--status-good);">${fmt(collected)} MAD</div><div class="kpi-target">of ${fmt(DATA.national.revenue.target)} MAD target</div></div>
@@ -813,7 +828,7 @@ function renderLCs(){
       <div class="dim-grid">${Object.entries(lc.dims).map(([k,v])=>`<div class="dim-cell"><span class="v" style="color:${scoreColor(v)};">${v}</span>${dimLabels[k]}</div>`).join("")}</div>
     </div>`).join("");
   const atRisk = DETAIL.lcs.filter(lc=>lc.atRisk);
-  el.innerHTML = pageHead("lcs") + `
+  el.innerHTML = pageHead("lcs", pendingDataBanner("LC health")) + `
     <div class="grid grid-2" style="margin-bottom:14px;">${cards}</div>
     <div class="card"><h3>At-risk alerts</h3>
       ${atRisk.length ? atRisk.map(lc=>`<div class="alert-row"><div class="alert-dot" style="background:var(--status-critical);"></div><div><div class="alert-title">${esc(lc.name)} — below configured health threshold</div><div class="alert-meta">Composite score ${lc.score} · flagged by LC Health Map</div></div></div>`).join("") : `<div style="font-size:12.5px; color:var(--text-faint);">No LCs currently below threshold.</div>`}
