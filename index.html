@@ -472,6 +472,28 @@ async function fetchEssenceData(){
   }
 }
 
+// OD Corner real data. These tables (public.lc_health / lc_coaching /
+// lc_recruitment) are empty until a trusted server process — never the
+// browser — syncs them from Ali's team-locked EXPA endpoints using the
+// MC team code (kept server-side only). Reading them here is safe:
+// they're gated by Supabase RLS (auth.uid() is not null), same as every
+// other table on this project. While they're empty, the OD Corner keeps
+// showing the labeled sample data below.
+async function fetchODData(){
+  try{
+    const [h, c, r] = await Promise.all([
+      sb.from("lc_health").select("*").order("score", { ascending:false }),
+      sb.from("lc_coaching").select("*"),
+      sb.from("lc_recruitment").select("*")
+    ]);
+    if(h.error || c.error || r.error) return null;
+    if(!h.data || !h.data.length) return null; // no rows yet — stay on sample data
+    return { health:h.data, coaching:c.data||[], recruitment:r.data||[] };
+  }catch(e){
+    return null;
+  }
+}
+
 /* ======================================================================
    SUPABASE — accounts, rituals, tasks, reports
    ----------------------------------------------------------------------
@@ -959,11 +981,14 @@ function pageHead(key, extraHtml){
 // Numbers below are still illustrative placeholders, not real figures — shown
 // until a confirmed data source is wired in for this corner.
 const pendingDataBanner = (label) => `<div class="coming-banner" style="color:var(--status-warning); border-color:rgba(251,179,21,0.3); background:rgba(251,179,21,0.08);">⏳ ${esc(label)} numbers below are placeholder samples, not real figures — waiting on the confirmed data source.</div>`;
+const liveDataBanner = (label, asOf) => `<div class="coming-banner" style="color:var(--status-good); border-color:rgba(10,172,35,0.3); background:rgba(10,172,35,0.08);">✓ ${esc(label)} numbers below are live${asOf?`, as of ${esc(asOf)}`:""}.</div>`;
 const tierLabel = t => t.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 const scoreColor = s => s>=80 ? "var(--status-good)" : s>=65 ? "var(--status-warning)" : s>=55 ? "var(--status-serious)" : "var(--status-critical)";
 const statusDisplay = { "not-started":["Not Started","var(--text-faint)"], "in-progress":["In Progress","var(--series-ops)"], "under-review":["Under Review","var(--status-warning)"], "completed":["Completed","var(--status-good)"], "blocked":["Blocked","var(--status-critical)"], "overdue":["Overdue","var(--status-serious)"] };
 
 /* ---------- render: OD Corner ---------- */
+let OD_LIVE = false;   // set true once public.lc_health/lc_coaching/lc_recruitment have rows
+let OD_AS_OF = null;
 function renderOD(){
   const el = document.getElementById("view-od");
   const lcRows = DETAIL.lcs.map(lc=>`
@@ -977,7 +1002,7 @@ function renderOD(){
   const recruitRows = DETAIL.recruitment.map(r=>`
     <tr><td class="nm-cell">${esc(r.lc)}</td><td class="tabular">${fmt(r.applicants)}</td><td class="tabular">${fmt(r.accepted)}</td><td class="tabular">${fmt(r.active)}</td>
       <td style="display:flex; align-items:center; gap:8px;"><div class="mini-bar" style="flex:1;"><div style="width:${r.conv}%; background:var(--series-od);"></div></div><span class="tabular">${r.conv}%</span></td></tr>`).join("");
-  el.innerHTML = pageHead("od", pendingDataBanner("OD")) + `
+  el.innerHTML = pageHead("od", OD_LIVE ? liveDataBanner("OD", OD_AS_OF) : pendingDataBanner("OD")) + `
     <div class="section-sub">LC Growth Path — health score across 6 dimensions</div>
     <div class="card" style="margin-bottom:14px;">
       <table class="dtable"><thead><tr><th>LC</th><th>Tier</th><th>Score</th><th>Members</th></tr></thead><tbody>${lcRows}</tbody></table>
@@ -1289,6 +1314,19 @@ function renderAll(){
   if(!authed) return; // auth gate is showing; nothing else renders until signed in
   renderAll(); // paint immediately with sample data
   const note = document.getElementById("dataNote");
+
+  // OD Corner feed — LC health, coaching, recruitment, synced server-side
+  // from Ali's team-locked EXPA endpoints once that sync is wired up.
+  const odData = await fetchODData();
+  if(odData){
+    DETAIL.lcs = odData.health.map(h=>({ name:h.lc_name, score:h.score, tier:h.tier, dims:h.dims||{}, members:h.members, atRisk:!!h.at_risk }));
+    DETAIL.coaching = odData.coaching.map(c=>({ lc:c.lc_name, coach:c.coach_name, last:c.last_session, next:c.next_session, status:c.status }));
+    DETAIL.recruitment = odData.recruitment.map(r=>({ lc:r.lc_name, applicants:r.applicants, accepted:r.accepted, active:r.active, conv:r.conversion }));
+    const newest = odData.health.reduce((a,h)=> h.updated_at && (!a || h.updated_at>a) ? h.updated_at : a, null);
+    OD_AS_OF = newest ? new Date(newest).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : null;
+    OD_LIVE = true;
+    renderOD();
+  }
 
   // Essence feed — real EXPA numbers for APDs & Sign-ups, no token needed.
   const essence = await fetchEssenceData();
