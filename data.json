@@ -1,7 +1,7 @@
 {
   "source": "https://essence.aiesecmorocco.com/api/core (public, no token — see EXPA_API_GUIDE_for_Rayen.md)",
-  "fetched_at": "2026-12-16T17:07:50.832Z",
-  "essence_updated_at": "2026-12-16T15:21:09.897Z",
+  "fetched_at": "2026-12-16T17:56:42.164Z",
+  "essence_updated_at": "2026-12-16T17:20:59.308Z",
   "term": {
     "label": "MC term 26.27",
     "start": "2026-08-01",
@@ -9,12 +9,12 @@
   },
   "national": {
     "su": 7656,
-    "apd": 204,
+    "apd": 205,
     "realized": 66,
     "perProgramme": {
       "ogv": {
-        "applied": 9919,
-        "an_accepted": 88,
+        "applied": 9924,
+        "an_accepted": 89,
         "approved": 81,
         "realized": 43
       },
@@ -26,8 +26,8 @@
       },
       "igv": {
         "applied": 337,
-        "an_accepted": 103,
-        "approved": 97,
+        "an_accepted": 104,
+        "approved": 98,
         "realized": 8
       },
       "igte": {
@@ -48,7 +48,7 @@
     {
       "name": "Casablanca",
       "signups": 1981,
-      "approved": 118,
+      "approved": 119,
       "realized": 34
     },
     {
