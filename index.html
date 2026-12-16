@@ -329,13 +329,16 @@ async function fetchExpaData(){
   // once we've confirmed a working shape).
   try{
     const since = "2026-08-01", today = new Date().toISOString().slice(0,10);
-    // Two candidate ids: 1785 is the analytics-specific "entity" id the EXPA
-    // frontend uses internally; 1552 is the actual GIS committee id for
-    // AIESEC in Morocco (from current_person.json's current_offices). The
-    // first probe (committee=1785) returned HTTP 200 with a valid but EMPTY
-    // paginated response — meaning the v2 REST filter syntax works, just with
-    // the wrong id. Trying the real GIS committee id next.
-    const probePath = "/opportunities.json?filter[committee]=1552&filter[date_opened_at][from]="+since+"&filter[date_opened_at][to]="+today;
+    // Pivoted from /v2/opportunities.json (wrong resource — opportunities are
+    // host-posted listings, not application/exchange stats) to /v2/applications,
+    // using the exact filter names documented in GIS's own Swagger docs
+    // (gis-api.aiesec.org/swagger, read directly once logged in):
+    //   filters[opportunity_home_mc][] = Morocco as HOST  -> incoming (iGV/iGTa/iGTe/ICX)
+    //   filters[person_home_mc][]      = Morocco as applicant's home -> outgoing (oGV/oGTa/oGTe/OGX)
+    //   filters[created_at], [date_approved], [date_realized] -> SU / APD / realized dates
+    // Testing incoming (opportunity_home_mc=1552) first, unfiltered by status,
+    // over the campaign period (since Aug 1 2026).
+    const probePath = "/applications.json?filters[opportunity_home_mc][]=1552&filters[created_at][from]="+since+"&filters[created_at][to]="+today+"&per_page=5";
     const probe = await expaGet(probePath, token);
     status.probe = { path: probePath, ok: probe.ok, httpStatus: probe.status, body: probe.json };
   }catch(e){
