@@ -300,16 +300,17 @@ async function expaGet(path, token){
 // reports what actually happened, for the Settings page and the top badge.
 async function fetchExpaData(){
   const token = getExpaToken();
-  const status = { tokenPresent: !!token, connected:false, personName:null, error:null };
+  const status = { tokenPresent: !!token, connected:false, personName:null, error:null, raw:null };
   if(!token) return { live:null, status };
   try{
     const identity = await expaGet("/current_person.json", token);
     if(identity.ok && identity.json){
       status.connected = true;
+      status.raw = identity.json; // kept so Settings can show the real field shape for debugging
       const p = identity.json;
       status.personName = (p.first_name || p.last_name)
         ? [p.first_name, p.last_name].filter(Boolean).join(" ")
-        : (p.full_name || p.email || "EXPA account");
+        : (p.full_name || p.name || p.email || "EXPA account");
     } else {
       status.error = "Auth check failed (HTTP " + identity.status + "). The token may be invalid, expired, or not an access token (e.g. a Client Secret instead).";
       return { live:null, status };
@@ -580,6 +581,7 @@ function renderSettings(el){
           <button id="expaClearBtn" style="padding:7px 14px; border-radius:6px; border:1px solid var(--hairline); background:transparent; color:var(--text-secondary); cursor:pointer;">Clear</button>
         </div>
         ${!EXPA_CONFIG.statsPath ? `<div style="margin-top:10px; font-size:11.5px; color:var(--text-faint);">Identity check only for now — the Performance Analytics stats endpoint isn't confirmed yet, so KPI numbers stay on sample data even once connected.</div>` : ""}
+        ${status.raw ? `<details style="margin-top:12px;"><summary style="cursor:pointer; font-size:11.5px; color:var(--text-faint);">Raw /current_person.json response (for debugging field names — screenshot this if asked)</summary><pre style="margin-top:8px; padding:10px; background:var(--ink-navy-0); border:1px solid var(--hairline); border-radius:6px; font-size:10.5px; color:var(--text-secondary); white-space:pre-wrap; word-break:break-all; max-height:260px; overflow:auto;">${esc(JSON.stringify(status.raw, null, 2))}</pre></details>` : ""}
       </div>
       <div class="card">
         <h3>Team roster</h3>
