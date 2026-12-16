@@ -138,6 +138,46 @@
   .trend-up{color:var(--status-good);} .trend-down{color:var(--status-critical);}
 
   footer.note{margin-top:30px; font-size:11px; color:var(--text-faint); border-top:1px solid var(--hairline); padding-top:12px;}
+
+  /* ---- detail pages: tables, funnels, kanban, tiers ---- */
+  .dtable{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .dtable th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-faint); font-weight:700; padding:6px 8px; border-bottom:1px solid var(--hairline);}
+  .dtable td{padding:8px; border-bottom:1px solid rgba(255,255,255,0.05); color:var(--text-secondary); vertical-align:middle;}
+  .dtable tr:last-child td{border-bottom:none;}
+  .dtable .nm-cell{color:var(--parchment); font-weight:700;}
+  .mini-bar{height:6px; border-radius:3px; background:rgba(255,255,255,0.08); overflow:hidden; min-width:60px;}
+  .mini-bar>div{height:100%; border-radius:3px;}
+  .tier-pill{font-size:9.5px; text-transform:uppercase; letter-spacing:0.05em; padding:2px 8px; border-radius:999px; font-weight:700; white-space:nowrap;}
+  .tier-healthy{background:rgba(10,172,35,0.14); color:var(--status-good);}
+  .tier-support-needed{background:rgba(251,179,21,0.14); color:var(--status-warning);}
+  .tier-at-risk{background:rgba(241,138,89,0.16); color:var(--status-serious);}
+  .tier-critical{background:rgba(220,60,61,0.16); color:var(--status-critical);}
+  .dim-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px;}
+  .dim-cell{text-align:center; font-size:9.5px; color:var(--text-faint);}
+  .dim-cell .v{font-size:13px; font-weight:800; color:var(--parchment); display:block;}
+  .lc-card{background:rgba(255,255,255,0.03); border-radius:12px; padding:14px;}
+  .lc-card-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+  .lc-card-top .nm{font-size:14px; font-weight:800; color:var(--parchment); font-family:'Cinzel',serif;}
+  .funnel-row{display:grid; grid-template-columns:60px 1fr; gap:10px; align-items:center; padding:7px 0;}
+  .funnel-stages{display:flex; gap:3px; flex:1;}
+  .funnel-stage{flex:1; text-align:center; border-radius:5px; padding:5px 2px; font-size:10.5px; font-weight:700; color:var(--ink-navy-0);}
+  .funnel-stage .n{display:block; font-size:12.5px;}
+  .funnel-stage .l{font-size:8px; text-transform:uppercase; letter-spacing:0.04em; opacity:0.8;}
+  .pipeline-track{display:flex; gap:2px; flex:1;}
+  .pipeline-seg{flex:1; height:16px; border-radius:2px; background:rgba(255,255,255,0.07);}
+  .pipeline-seg.filled{background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));}
+  .kanban{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; align-items:start;}
+  @media (max-width:1300px){.kanban{grid-template-columns:repeat(3,1fr);} .dim-grid{grid-template-columns:repeat(3,1fr);}}
+  .kcol-head{font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; padding:7px 9px; border-radius:7px 7px 0 0; color:var(--ink-navy-0);}
+  .kcol-body{background:rgba(255,255,255,0.03); border-radius:0 0 10px 10px; padding:8px; display:flex; flex-direction:column; gap:7px; min-height:60px;}
+  .ktask{background:var(--surface-card-hi); border:1px solid var(--hairline); border-radius:8px; padding:8px 9px; font-size:11.5px;}
+  .ktask .ttl{color:var(--parchment); font-weight:600; line-height:1.3;}
+  .ktask .meta{display:flex; justify-content:space-between; margin-top:6px; font-size:10px; color:var(--text-faint);}
+  .ritual-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05);}
+  .ritual-row:last-child{border-bottom:none;}
+  .ritual-name{flex:1; font-size:12.5px; font-weight:700; color:var(--parchment);}
+  .ritual-cadence{font-size:10.5px; color:var(--text-faint); width:80px;}
+  .section-sub{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-faint); margin:4px 0 10px; font-weight:700;}
 </style>
 </head>
 <body>
@@ -401,6 +441,78 @@ const SAMPLE = {
     {name:"Mouhamed Kahri", role:"oGT Manager", corner:"ops", xp:50, bounty:"180,000"}
   ]
 };
+
+/* ============== DETAIL SAMPLE DATA for OD / Brand / OPS / LCs / Meetings / Missions ============== */
+const DETAIL = {
+  lcs: [
+    { name:"Rabat", score:88, tier:"healthy", dims:{front:90,back:84,membership:92,leadership:88,exchange:86,financial:88}, members:34, atRisk:false },
+    { name:"Casablanca", score:81, tier:"healthy", dims:{front:85,back:78,membership:80,leadership:83,exchange:79,financial:81}, members:41, atRisk:false },
+    { name:"Kénitra", score:74, tier:"support-needed", dims:{front:76,back:70,membership:75,leadership:72,exchange:78,financial:73}, members:22, atRisk:false },
+    { name:"Marrakech", score:69, tier:"support-needed", dims:{front:70,back:62,membership:71,leadership:68,exchange:74,financial:68}, members:19, atRisk:false },
+    { name:"Fès", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
+    { name:"Tanger", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
+  ],
+  coaching: [
+    { lc:"Rabat", coach:"Oualid Mejdoubi", last:"2026-11-28", next:"2026-12-19", status:"on-track" },
+    { lc:"Casablanca", coach:"Salah Eddine Ait Moussa", last:"2026-12-02", next:"2026-12-16", status:"on-track" },
+    { lc:"Kénitra", coach:"Meryem Ahjir", last:"2026-11-20", next:"2026-12-11", status:"overdue" },
+    { lc:"Marrakech", coach:"Oualid Mejdoubi", last:"2026-11-30", next:"2026-12-21", status:"on-track" },
+    { lc:"Fès", coach:"Salah Eddine Ait Moussa", last:"2026-11-05", next:"2026-12-03", status:"overdue" },
+    { lc:"Tanger", coach:"Meryem Ahjir", last:"2026-11-26", next:"2026-12-17", status:"on-track" }
+  ],
+  recruitment: [
+    { lc:"Rabat", applicants:142, accepted:68, active:61, conv:48 },
+    { lc:"Casablanca", applicants:168, accepted:74, active:65, conv:44 },
+    { lc:"Kénitra", applicants:84, accepted:33, active:27, conv:39 },
+    { lc:"Marrakech", applicants:71, accepted:24, active:18, conv:34 },
+    { lc:"Fès", applicants:39, accepted:9, active:6, conv:23 },
+    { lc:"Tanger", applicants:28, accepted:6, active:4, conv:21 }
+  ],
+  bdPipeline: {
+    stages:["Lead","Qualified","Contacted","Meeting set","Proposal sent","Negotiation","Verbal yes","Contract sent","Signed","Invoiced","Collected"],
+    prospects:[
+      { name:"Maroc Telecom", stage:9, value:280000 },
+      { name:"OCP Foundation", stage:11, value:150000 },
+      { name:"Attijariwafa Bank", stage:7, value:220000 },
+      { name:"Decathlon Maroc", stage:4, value:60000 },
+      { name:"Marjane Holding", stage:11, value:180000 },
+      { name:"Inwi", stage:5, value:95000 },
+      { name:"CDG Group", stage:2, value:400000 },
+      { name:"Label'Vie", stage:11, value:150000 },
+      { name:"Bank of Africa", stage:3, value:110000 }
+    ]
+  },
+  exchangeFunnel: [
+    { product:"oGV", su:3200, applicant:1180, approved:640, accepted:520, realized:410 },
+    { product:"oGTa", su:5400, applicant:1890, approved:980, accepted:790, realized:612 },
+    { product:"oGTe", su:4100, applicant:1340, approved:710, accepted:560, realized:421 },
+    { product:"iGV", su:980, applicant:410, approved:220, accepted:180, realized:131 },
+    { product:"iGTa", su:1240, applicant:520, approved:290, accepted:230, realized:168 },
+    { product:"iGTe", su:760, applicant:310, approved:160, accepted:120, realized:86 }
+  ],
+  rituals: [
+    { name:"Weekly MC Sync", cadence:"Weekly", last:"2026-12-14", next:"2026-12-21", completion:96, owner:"All MC" },
+    { name:"O2O — OD Head ↔ LCPs", cadence:"Bi-weekly", last:"2026-12-10", next:"2026-12-24", completion:83, owner:"Oualid Mejdoubi" },
+    { name:"Commission Calls — oGX", cadence:"Weekly", last:"2026-12-12", next:"2026-12-19", completion:90, owner:"Wadie" },
+    { name:"Commission Calls — iGX", cadence:"Weekly", last:"2026-12-11", next:"2026-12-18", completion:78, owner:"Wadie" },
+    { name:"Brand & BD Pipeline Review", cadence:"Weekly", last:"2026-12-09", next:"2026-12-16", completion:100, owner:"Othman" },
+    { name:"Coach ↔ LC Meetings", cadence:"Bi-weekly", last:"2026-12-05", next:"2026-12-19", completion:65, owner:"OD Corner" },
+    { name:"Finance Checkpoint", cadence:"Monthly", last:"2026-11-28", next:"2026-12-28", completion:100, owner:"Othman" }
+  ],
+  tasks: [
+    { title:"Launch December oGTa activation at FSJES Rabat", owner:"Mouhamed Lachhab", corner:"ops", status:"in-progress", due:"2026-12-18" },
+    { title:"Finalize KICKOFF 26 delegate logistics", owner:"Oualid Mejdoubi", corner:"od", status:"under-review", due:"2026-12-17" },
+    { title:"Close Maroc Telecom partnership contract", owner:"Nizar Bouajaji", corner:"brand", status:"in-progress", due:"2026-12-20" },
+    { title:"Fès LC emergency support plan", owner:"Salah Eddine Ait Moussa", corner:"od", status:"overdue", due:"2026-12-10" },
+    { title:"December Instagram content calendar", owner:"Ikhlass Choukri", corner:"brand", status:"completed", due:"2026-12-05" },
+    { title:"iGV partner-entity outreach — 3 new countries", owner:"Mouhamed Kahri", corner:"ops", status:"not-started", due:"2026-12-23" },
+    { title:"Coaching session — Kénitra LCP", owner:"Meryem Ahjir", corner:"od", status:"overdue", due:"2026-12-11" },
+    { title:"National performance campaign — week 7 report", owner:"Wadie", corner:"ops", status:"blocked", due:"2026-12-15" },
+    { title:"Q4 MC financial reconciliation", owner:"Othman", corner:"brand", status:"not-started", due:"2026-12-29" },
+    { title:"Recruitment conversion audit — all LCs", owner:"Meryem Ahjir", corner:"od", status:"in-progress", due:"2026-12-22" }
+  ]
+};
+
 const CORNER_COLOR = { od:"var(--series-od)", brand:"var(--series-brand)", ops:"var(--series-ops)" };
 const STATUS_COLOR = { good:"var(--status-good)", warning:"var(--status-warning)", serious:"var(--status-serious)", critical:"var(--status-critical)" };
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -565,6 +677,189 @@ function renderPlaceholder(key){
     </ul></div>`;
 }
 
+function pageHead(key, extraHtml){
+  const p = PLACEHOLDERS[key];
+  return `<div class="page-head"><h1>${p.title}</h1><p>${esc(p.desc)}</p>${p.head? `<div style="margin-top:6px; font-size:11.5px; color:var(--text-faint);">${esc(p.head)}</div>`:""}</div>${extraHtml||""}`;
+}
+const tierLabel = t => t.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+const scoreColor = s => s>=80 ? "var(--status-good)" : s>=65 ? "var(--status-warning)" : s>=55 ? "var(--status-serious)" : "var(--status-critical)";
+const statusDisplay = { "not-started":["Not Started","var(--text-faint)"], "in-progress":["In Progress","var(--series-ops)"], "under-review":["Under Review","var(--status-warning)"], "completed":["Completed","var(--status-good)"], "blocked":["Blocked","var(--status-critical)"], "overdue":["Overdue","var(--status-serious)"] };
+
+/* ---------- render: OD Corner ---------- */
+function renderOD(){
+  const el = document.getElementById("view-od");
+  const lcRows = DETAIL.lcs.map(lc=>`
+    <tr><td class="nm-cell">${esc(lc.name)}</td>
+      <td><span class="tier-pill tier-${lc.tier}">${esc(tierLabel(lc.tier))}</span></td>
+      <td class="tabular" style="color:${scoreColor(lc.score)}; font-weight:800;">${lc.score}</td>
+      <td class="tabular">${lc.members}</td></tr>`).join("");
+  const coachRows = DETAIL.coaching.map(c=>`
+    <tr><td class="nm-cell">${esc(c.lc)}</td><td>${esc(c.coach)}</td><td class="tabular">${c.last}</td><td class="tabular">${c.next}</td>
+      <td><span class="tier-pill ${c.status==='overdue'?'tier-critical':'tier-healthy'}">${c.status==='overdue'?'Overdue':'On track'}</span></td></tr>`).join("");
+  const recruitRows = DETAIL.recruitment.map(r=>`
+    <tr><td class="nm-cell">${esc(r.lc)}</td><td class="tabular">${fmt(r.applicants)}</td><td class="tabular">${fmt(r.accepted)}</td><td class="tabular">${fmt(r.active)}</td>
+      <td style="display:flex; align-items:center; gap:8px;"><div class="mini-bar" style="flex:1;"><div style="width:${r.conv}%; background:var(--series-od);"></div></div><span class="tabular">${r.conv}%</span></td></tr>`).join("");
+  el.innerHTML = pageHead("od") + `
+    <div class="section-sub">LC Growth Path — health score across 6 dimensions</div>
+    <div class="card" style="margin-bottom:14px;">
+      <table class="dtable"><thead><tr><th>LC</th><th>Tier</th><th>Score</th><th>Members</th></tr></thead><tbody>${lcRows}</tbody></table>
+    </div>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Coaching System</h3>
+        <table class="dtable"><thead><tr><th>LC</th><th>Coach</th><th>Last</th><th>Next</th><th>Status</th></tr></thead><tbody>${coachRows}</tbody></table>
+      </div>
+      <div class="card">
+        <h3>Recruitment Network Management</h3>
+        <table class="dtable"><thead><tr><th>LC</th><th>Applicants</th><th>Accepted</th><th>Active</th><th>Conv.</th></tr></thead><tbody>${recruitRows}</tbody></table>
+      </div>
+    </div>
+    <div class="card placeholder-card" style="margin-top:14px;"><h3>Still being charted</h3><ul class="module-list">
+      <li>🗺️ <span><b>OD Processes</b> — structure, position descriptions, planning, governance maturity per LC</span></li>
+      <li>🗺️ <span><b>Leadership Rituals &amp; Meetings</b> — see Meetings &amp; Rituals tab</span></li>
+    </ul></div>`;
+}
+
+/* ---------- render: Brand Corner ---------- */
+function renderBrand(){
+  const el = document.getElementById("view-brand");
+  const bd = DETAIL.bdPipeline;
+  const totalStages = bd.stages.length;
+  const pipeRows = bd.prospects.map(p=>`
+    <div class="funnel-row">
+      <div class="nm-cell" style="font-size:11.5px;">${esc(p.name)}</div>
+      <div class="pipeline-track">${bd.stages.map((s,i)=>`<div class="pipeline-seg ${i<p.stage?'filled':''}" title="${esc(s)}"></div>`).join("")}</div>
+      <div class="tabular" style="width:90px; text-align:right; font-size:11.5px; color:var(--gold-bright); font-weight:700;">${fmt(p.value)} MAD</div>
+    </div>`).join("");
+  const totalValue = bd.prospects.reduce((a,p)=>a+p.value,0);
+  const collected = bd.prospects.filter(p=>p.stage>=11).reduce((a,p)=>a+p.value,0);
+  el.innerHTML = pageHead("brand") + `
+    <div class="grid grid-3" style="margin-bottom:14px;">
+      <div class="card"><h3>Pipeline value</h3><div class="kpi-value tabular">${fmt(totalValue)} MAD</div><div class="kpi-target">across ${bd.prospects.length} active prospects</div></div>
+      <div class="card"><h3>Collected</h3><div class="kpi-value tabular" style="color:var(--status-good);">${fmt(collected)} MAD</div><div class="kpi-target">of ${fmt(DATA.national.revenue.target)} MAD target</div></div>
+      <div class="card"><h3>Partners signed</h3><div class="kpi-value tabular">${DATA.national.partners.current}</div><div class="kpi-target">of ${DATA.national.partners.target} target</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Business Development &amp; Partnerships — ${totalStages}-stage pipeline</h3>
+      <div style="font-size:10px; color:var(--text-faint); margin-bottom:8px;">${bd.stages.map((s,i)=>i+1+". "+s).join(" · ")}</div>
+      ${pipeRows}
+    </div>
+    <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
+      <li>🗺️ <span><b>Online Marketing</b> — content calendar, reach, engagement, sign-ups per platform</span></li>
+      <li>🗺️ <span><b>Offline Marketing &amp; Market Penetration</b> — university mapping, activations, leads/SUs per campus</span></li>
+    </ul></div>`;
+}
+
+/* ---------- render: OPS Corner ---------- */
+function renderOPS(){
+  const el = document.getElementById("view-ops");
+  const stageColors = ["#6f8098","#8a6a2c","#e0b454","#f2cd7a","#0aac23"];
+  const stageNames = ["su","applicant","approved","accepted","realized"];
+  const stageLabels = ["SU","Applied","Approved","Accepted","Realized"];
+  const funnelRows = DETAIL.exchangeFunnel.map(f=>`
+    <div class="funnel-row">
+      <div class="nm-cell">${esc(f.product)}</div>
+      <div class="funnel-stages">${stageNames.map((s,i)=>`<div class="funnel-stage" style="background:${stageColors[i]};"><span class="n">${fmt(f[s])}</span><span class="l">${stageLabels[i]}</span></div>`).join("")}</div>
+    </div>`).join("");
+  const totalRealized = DETAIL.exchangeFunnel.reduce((a,f)=>a+f.realized,0);
+  el.innerHTML = pageHead("ops") + `
+    <div class="grid grid-3" style="margin-bottom:14px;">
+      <div class="card"><h3>Total realized</h3><div class="kpi-value tabular">${fmt(totalRealized)}</div><div class="kpi-target">across all 6 products</div></div>
+      <div class="card"><h3>National exchange target</h3><div class="kpi-value tabular">${fmt(DATA.national.exchange.current)}</div><div class="kpi-target">of ${fmt(DATA.national.exchange.target)} target</div></div>
+      <div class="card"><h3>OPS Corner score</h3><div class="kpi-value tabular" style="color:${scoreColor(DATA.corners.ops.score)};">${DATA.corners.ops.score}</div><div class="kpi-target">composite health</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Exchange Performance — funnel per product</h3>
+      ${funnelRows}
+    </div>
+    <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
+      <li>🗺️ <span><b>Product Development</b> — sustainability checklist per product manager</span></li>
+      <li>🗺️ <span><b>International Relations Management</b> — partner-entity pipeline, world map, performance by country/entity/product</span></li>
+    </ul></div>`;
+}
+
+/* ---------- render: LCs Command Center ---------- */
+function renderLCs(){
+  const el = document.getElementById("view-lcs");
+  const dimLabels = {front:"Front",back:"Back",membership:"Memb.",leadership:"Lead.",exchange:"Exch.",financial:"Fin."};
+  const cards = DETAIL.lcs.map(lc=>`
+    <div class="lc-card">
+      <div class="lc-card-top"><span class="nm">${esc(lc.name)}</span><span class="tier-pill tier-${lc.tier}">${esc(tierLabel(lc.tier))}</span></div>
+      <div style="font-size:11px; color:var(--text-faint);">${lc.members} members · composite score <b style="color:${scoreColor(lc.score)};">${lc.score}</b></div>
+      <div class="dim-grid">${Object.entries(lc.dims).map(([k,v])=>`<div class="dim-cell"><span class="v" style="color:${scoreColor(v)};">${v}</span>${dimLabels[k]}</div>`).join("")}</div>
+    </div>`).join("");
+  const atRisk = DETAIL.lcs.filter(lc=>lc.atRisk);
+  el.innerHTML = pageHead("lcs") + `
+    <div class="grid grid-2" style="margin-bottom:14px;">${cards}</div>
+    <div class="card"><h3>At-risk alerts</h3>
+      ${atRisk.length ? atRisk.map(lc=>`<div class="alert-row"><div class="alert-dot" style="background:var(--status-critical);"></div><div><div class="alert-title">${esc(lc.name)} — below configured health threshold</div><div class="alert-meta">Composite score ${lc.score} · flagged by LC Health Map</div></div></div>`).join("") : `<div style="font-size:12.5px; color:var(--text-faint);">No LCs currently below threshold.</div>`}
+    </div>`;
+}
+
+/* ---------- render: Meetings & Rituals ---------- */
+function renderMeetings(){
+  const el = document.getElementById("view-meetings");
+  const rows = DETAIL.rituals.map(r=>`
+    <div class="ritual-row">
+      <div class="ritual-name">${esc(r.name)}<div style="font-size:10px; color:var(--text-faint); font-weight:400;">${esc(r.owner)}</div></div>
+      <div class="ritual-cadence">${esc(r.cadence)}</div>
+      <div style="width:150px;"><div class="mini-bar"><div style="width:${r.completion}%; background:${r.completion>=90?'var(--status-good)':r.completion>=70?'var(--status-warning)':'var(--status-critical)'};"></div></div></div>
+      <div class="tabular" style="width:36px; text-align:right; font-weight:700; color:${r.completion>=90?'var(--status-good)':r.completion>=70?'var(--status-warning)':'var(--status-critical)'};">${r.completion}%</div>
+      <div class="tabular" style="width:84px; text-align:right; font-size:11px; color:var(--text-faint);">next ${r.next}</div>
+    </div>`).join("");
+  const overdue = DETAIL.rituals.filter(r=>r.completion<75);
+  el.innerHTML = pageHead("meetings") + `
+    <div class="card" style="margin-bottom:14px;"><h3>Ritual calendar &amp; completion rate</h3>${rows}</div>
+    <div class="card"><h3>Overdue ritual alerts</h3>
+      ${overdue.length ? overdue.map(r=>`<div class="alert-row"><div class="alert-dot" style="background:var(--status-warning);"></div><div><div class="alert-title">${esc(r.name)} — completion below 75%</div><div class="alert-meta">Owner: ${esc(r.owner)} · ${r.completion}% this cycle</div></div></div>`).join("") : `<div style="font-size:12.5px; color:var(--text-faint);">All rituals above threshold.</div>`}
+    </div>`;
+}
+
+/* ---------- render: Missions & Tasks (kanban) ---------- */
+function renderMissions(){
+  const el = document.getElementById("view-missions");
+  const cols = [["not-started","Not Started"],["in-progress","In Progress"],["under-review","Under Review"],["completed","Completed"],["blocked / overdue","Blocked / Overdue"]];
+  const grouped = { "not-started":[], "in-progress":[], "under-review":[], "completed":[], "blocked / overdue":[] };
+  DETAIL.tasks.forEach(t=>{
+    const key = (t.status==="blocked"||t.status==="overdue") ? "blocked / overdue" : t.status;
+    (grouped[key]||grouped["not-started"]).push(t);
+  });
+  const kanban = cols.map(([key,label])=>{
+    const color = key==="completed"?"var(--status-good)":key==="blocked / overdue"?"var(--status-critical)":key==="under-review"?"var(--status-warning)":key==="in-progress"?"var(--series-ops)":"var(--ink-navy-3)";
+    const items = grouped[key].map(t=>`
+      <div class="ktask">
+        <div class="ttl">${esc(t.title)}</div>
+        <div class="meta"><span class="corner-tag tag-${t.corner}">${t.corner.toUpperCase()}</span><span>due ${t.due}</span></div>
+        <div style="font-size:10px; color:var(--text-faint); margin-top:3px;">${esc(t.owner)}</div>
+      </div>`).join("");
+    return `<div><div class="kcol-head" style="background:${color};">${esc(label)} · ${grouped[key].length}</div><div class="kcol-body">${items||'<div style="font-size:11px; color:var(--text-faint); padding:6px;">—</div>'}</div></div>`;
+  }).join("");
+  el.innerHTML = pageHead("missions") + `<div class="kanban">${kanban}</div>
+    <div class="card placeholder-card" style="margin-top:14px;"><h3>Still being charted</h3><ul class="module-list">
+      <li>🗺️ <span><b>Validation workflow</b> — a task is not auto-completed by its deadline or by its owner alone; the corner head validates it</span></li>
+      <li>🗺️ <span><b>Audit trail</b> — full history per task</span></li>
+    </ul></div>`;
+}
+
+/* ---------- render: Reports & Analytics ---------- */
+function renderReports(){
+  const el = document.getElementById("view-reports");
+  const corners = [["od","OD"],["brand","Brand"],["ops","OPS"]];
+  el.innerHTML = pageHead("reports") + `
+    <div class="card" style="margin-bottom:14px;">
+      <h3>MC HAKI — auto-compiled snapshot · ${SAMPLE.updated}</h3>
+      <div class="grid grid-3">
+        ${corners.map(([k,l])=>`<div class="stat-mini"><span class="num" style="color:${CORNER_COLOR[k]};">${DATA.corners[k].score}</span><span class="lbl">${l} Corner score</span></div>`).join("")}
+        <div class="stat-mini"><span class="num">${DATA.team.executionRate}%</span><span class="lbl">Task execution rate</span></div>
+        <div class="stat-mini"><span class="num">${DATA.org.activeLCs}</span><span class="lbl">Active LCs</span></div>
+        <div class="stat-mini"><span class="num" style="color:var(--status-critical);">${DATA.org.atRisk}</span><span class="lbl">At-risk LCs</span></div>
+      </div>
+    </div>
+    <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
+      <li>🗺️ <span><b>Custom analytics</b> — filter by corner, product, LC, or member</span></li>
+    </ul></div>`;
+}
+
 function renderMembers(){
   const el = document.getElementById("view-members");
   const groups = {od:[], brand:[], ops:[]};
@@ -647,7 +942,7 @@ function renderAll(){
   renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderOrgHealth();
   renderAlerts(); renderLcHealthMini(); renderCrewBar(); renderDayCounter();
   renderMembers();
-  ["od","brand","ops","lcs","meetings","missions","reports"].forEach(renderPlaceholder);
+  renderOD(); renderBrand(); renderOPS(); renderLCs(); renderMeetings(); renderMissions(); renderReports();
   renderSettings(document.getElementById("view-settings"));
   navigate(location.hash ? location.hash.slice(1) : "overview");
 }
