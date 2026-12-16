@@ -329,7 +329,13 @@ async function fetchExpaData(){
   // once we've confirmed a working shape).
   try{
     const since = "2026-08-01", today = new Date().toISOString().slice(0,10);
-    const probePath = "/opportunities.json?filter[committee]=1785&filter[date_opened_at][from]="+since+"&filter[date_opened_at][to]="+today;
+    // Two candidate ids: 1785 is the analytics-specific "entity" id the EXPA
+    // frontend uses internally; 1552 is the actual GIS committee id for
+    // AIESEC in Morocco (from current_person.json's current_offices). The
+    // first probe (committee=1785) returned HTTP 200 with a valid but EMPTY
+    // paginated response — meaning the v2 REST filter syntax works, just with
+    // the wrong id. Trying the real GIS committee id next.
+    const probePath = "/opportunities.json?filter[committee]=1552&filter[date_opened_at][from]="+since+"&filter[date_opened_at][to]="+today;
     const probe = await expaGet(probePath, token);
     status.probe = { path: probePath, ok: probe.ok, httpStatus: probe.status, body: probe.json };
   }catch(e){
