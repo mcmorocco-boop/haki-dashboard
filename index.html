@@ -472,27 +472,48 @@ async function fetchEssenceData(){
   }
 }
 
-// OD Corner real data. These tables (public.lc_health / lc_coaching /
-// lc_recruitment) are empty until a trusted server process — never the
-// browser — syncs them from Ali's team-locked EXPA endpoints using the
-// MC team code (kept server-side only). Reading them here is safe:
-// they're gated by Supabase RLS (auth.uid() is not null), same as every
-// other table on this project. While they're empty, the OD Corner keeps
-// showing the labeled sample data below.
-async function fetchODData(){
-  try{
-    const [h, c, r] = await Promise.all([
-      sb.from("lc_health").select("*").order("score", { ascending:false }),
-      sb.from("lc_coaching").select("*"),
-      sb.from("lc_recruitment").select("*")
-    ]);
-    if(h.error || c.error || r.error) return null;
-    if(!h.data || !h.data.length) return null; // no rows yet — stay on sample data
-    return { health:h.data, coaching:c.data||[], recruitment:r.data||[] };
-  }catch(e){
-    return null;
-  }
+/* ---------- OD Corner workspace: DB helpers ----------
+   od_process_items is seeded with the team's real 2026 OD Process
+   Implementation self-assessment (see the uploaded reference sheet) —
+   editable by any signed-in member; adding/removing checklist rows is
+   restricted to leads. lc_coaching (Coaching Data) and od_expansions
+   (Expansion Management) are the MCVP OD workspace: empty until the
+   team fills them in, never pre-seeded with invented numbers. */
+async function dbFetchODItems(){
+  const { data } = await sb.from("od_process_items").select("*").order("sort_order");
+  return data || [];
 }
+async function dbUpdateODItem(id, patch){
+  await sb.from("od_process_items").update({ ...patch, updated_by: CURRENT_MEMBER.id, updated_at: new Date().toISOString() }).eq("id", id);
+}
+async function dbFetchCoaching(){
+  const { data } = await sb.from("lc_coaching").select("*").order("next_session");
+  return data || [];
+}
+async function dbCreateCoaching({ lc_name, coach_name, last_session, next_session, status, notes }){
+  await sb.from("lc_coaching").insert({ lc_name, coach_name, last_session: last_session||null, next_session: next_session||null, status: status||"on-track", notes: notes||null, updated_by: CURRENT_MEMBER.id });
+}
+async function dbDeleteCoaching(id){ await sb.from("lc_coaching").delete().eq("id", id); }
+async function dbFetchExpansions(){
+  const { data } = await sb.from("od_expansions").select("*").order("updated_at", { ascending:false });
+  return data || [];
+}
+async function dbCreateExpansion({ name, city, stage, target_date, notes }){
+  await sb.from("od_expansions").insert({ name, city: city||null, stage: stage||"group_of_interest", target_date: target_date||null, notes: notes||null, updated_by: CURRENT_MEMBER.id });
+}
+async function dbDeleteExpansion(id){ await sb.from("od_expansions").delete().eq("id", id); }
+
+/* ---------- Brand Corner workspace: DB helpers ----------
+   Real partner pipeline, filled in by the Brand team — starts empty,
+   not pre-loaded with sample prospects. */
+async function dbFetchBrandPipeline(){
+  const { data } = await sb.from("brand_partners_pipeline").select("*").order("updated_at", { ascending:false });
+  return data || [];
+}
+async function dbCreateBrandPipelineEntry({ name, stage, value, notes }){
+  await sb.from("brand_partners_pipeline").insert({ name, stage: stage||1, value: value||0, notes: notes||null, owner_id: CURRENT_MEMBER.id });
+}
+async function dbDeleteBrandPipelineEntry(id){ await sb.from("brand_partners_pipeline").delete().eq("id", id); }
 
 /* ======================================================================
    SUPABASE — accounts, rituals, tasks, reports
@@ -743,42 +764,9 @@ const DETAIL = {
     { name:"Tangier", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
     { name:"El Jadida", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
   ],
-  coaching: [
-    { lc:"Rabat", coach:"Oualid Mejdoubi", last:"2026-11-28", next:"2026-12-19", status:"on-track" },
-    { lc:"Casablanca", coach:"Salah Eddine Ait Moussa", last:"2026-12-02", next:"2026-12-16", status:"on-track" },
-    { lc:"Agadir", coach:"Meryem Ahjir", last:"2026-11-25", next:"2026-12-16", status:"on-track" },
-    { lc:"Marrakech", coach:"Oualid Mejdoubi", last:"2026-11-30", next:"2026-12-21", status:"on-track" },
-    { lc:"Meknes", coach:"Meryem Ahjir", last:"2026-11-22", next:"2026-12-13", status:"overdue" },
-    { lc:"Ben Guerir", coach:"Salah Eddine Ait Moussa", last:"2026-11-27", next:"2026-12-18", status:"on-track" },
-    { lc:"Oujda", coach:"Meryem Ahjir", last:"2026-11-20", next:"2026-12-11", status:"overdue" },
-    { lc:"Tangier", coach:"Meryem Ahjir", last:"2026-11-26", next:"2026-12-17", status:"on-track" },
-    { lc:"El Jadida", coach:"Salah Eddine Ait Moussa", last:"2026-11-05", next:"2026-12-03", status:"overdue" }
-  ],
-  recruitment: [
-    { lc:"Rabat", applicants:142, accepted:68, active:61, conv:48 },
-    { lc:"Casablanca", applicants:168, accepted:74, active:65, conv:44 },
-    { lc:"Agadir", applicants:96, accepted:39, active:32, conv:41 },
-    { lc:"Marrakech", applicants:71, accepted:24, active:18, conv:34 },
-    { lc:"Meknes", applicants:58, accepted:19, active:15, conv:33 },
-    { lc:"Ben Guerir", applicants:45, accepted:13, active:10, conv:29 },
-    { lc:"Oujda", applicants:33, accepted:8, active:5, conv:24 },
-    { lc:"Tangier", applicants:28, accepted:6, active:4, conv:21 },
-    { lc:"El Jadida", applicants:21, accepted:4, active:3, conv:19 }
-  ],
-  bdPipeline: {
-    stages:["Lead","Qualified","Contacted","Meeting set","Proposal sent","Negotiation","Verbal yes","Contract sent","Signed","Invoiced","Collected"],
-    prospects:[
-      { name:"Maroc Telecom", stage:9, value:280000 },
-      { name:"OCP Foundation", stage:11, value:150000 },
-      { name:"Attijariwafa Bank", stage:7, value:220000 },
-      { name:"Decathlon Maroc", stage:4, value:60000 },
-      { name:"Marjane Holding", stage:11, value:180000 },
-      { name:"Inwi", stage:5, value:95000 },
-      { name:"CDG Group", stage:2, value:400000 },
-      { name:"Label'Vie", stage:11, value:150000 },
-      { name:"Bank of Africa", stage:3, value:110000 }
-    ]
-  },
+  // coaching, recruitment and bdPipeline sample data removed — OD Corner
+  // and Brand Corner are now real workspaces backed by Supabase
+  // (lc_coaching/od_expansions/od_process_items, brand_partners_pipeline).
   exchangeFunnel: [
     { product:"oGV", su:3200, applicant:1180, approved:640, accepted:520, realized:410 },
     { product:"oGTa", su:5400, applicant:1890, approved:980, accepted:790, realized:612 },
@@ -986,71 +974,201 @@ const tierLabel = t => t.replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());
 const scoreColor = s => s>=80 ? "var(--status-good)" : s>=65 ? "var(--status-warning)" : s>=55 ? "var(--status-serious)" : "var(--status-critical)";
 const statusDisplay = { "not-started":["Not Started","var(--text-faint)"], "in-progress":["In Progress","var(--series-ops)"], "under-review":["Under Review","var(--status-warning)"], "completed":["Completed","var(--status-good)"], "blocked":["Blocked","var(--status-critical)"], "overdue":["Overdue","var(--status-serious)"] };
 
-/* ---------- render: OD Corner ---------- */
-let OD_LIVE = false;   // set true once public.lc_health/lc_coaching/lc_recruitment have rows
-let OD_AS_OF = null;
-function renderOD(){
-  const el = document.getElementById("view-od");
-  const lcRows = DETAIL.lcs.map(lc=>`
-    <tr><td class="nm-cell">${esc(lc.name)}</td>
-      <td><span class="tier-pill tier-${lc.tier}">${esc(tierLabel(lc.tier))}</span></td>
-      <td class="tabular" style="color:${scoreColor(lc.score)}; font-weight:800;">${lc.score}</td>
-      <td class="tabular">${lc.members}</td></tr>`).join("");
-  const coachRows = DETAIL.coaching.map(c=>`
-    <tr><td class="nm-cell">${esc(c.lc)}</td><td>${esc(c.coach)}</td><td class="tabular">${c.last}</td><td class="tabular">${c.next}</td>
-      <td><span class="tier-pill ${c.status==='overdue'?'tier-critical':'tier-healthy'}">${c.status==='overdue'?'Overdue':'On track'}</span></td></tr>`).join("");
-  const recruitRows = DETAIL.recruitment.map(r=>`
-    <tr><td class="nm-cell">${esc(r.lc)}</td><td class="tabular">${fmt(r.applicants)}</td><td class="tabular">${fmt(r.accepted)}</td><td class="tabular">${fmt(r.active)}</td>
-      <td style="display:flex; align-items:center; gap:8px;"><div class="mini-bar" style="flex:1;"><div style="width:${r.conv}%; background:var(--series-od);"></div></div><span class="tabular">${r.conv}%</span></td></tr>`).join("");
-  el.innerHTML = pageHead("od", OD_LIVE ? liveDataBanner("OD", OD_AS_OF) : pendingDataBanner("OD")) + `
-    <div class="section-sub">LC Growth Path — health score across 6 dimensions</div>
-    <div class="card" style="margin-bottom:14px;">
-      <table class="dtable"><thead><tr><th>LC</th><th>Tier</th><th>Score</th><th>Members</th></tr></thead><tbody>${lcRows}</tbody></table>
+/* ---------- render: OD Corner (real workspace) ----------
+   Built from the team's uploaded "OD Process Implementation" self-
+   assessment: every checklist item, its real answer, and the real
+   went-well / needs-improvement notes, all editable in place. Plus a
+   dedicated MCVP OD workspace for Coaching Data and Expansion
+   Management — empty until the team fills it in. */
+const OD_ANSWER_LABEL = { yes:"Yes", no:"No", partial:"Partial", pending:"Pending" };
+const OD_ANSWER_COLOR = { yes:"var(--status-good)", no:"var(--status-critical)", partial:"var(--status-warning)", pending:"var(--text-faint)" };
+const EXPANSION_STAGE_LABEL = { group_of_interest:"Group of interest", expansion:"Expansion", full_member_review:"Full member review", at_risk_disbandment:"At risk of disbandment" };
+const odScoreColor = pct => pct>=80 ? "var(--status-good)" : pct>=60 ? "var(--status-warning)" : pct>=40 ? "var(--status-serious)" : "var(--status-critical)";
+
+function odItemRow(it){
+  return `<div style="padding:7px 0; border-bottom:1px solid var(--hairline);">
+    <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+      <div style="font-size:11.5px; flex:1; line-height:1.4;">${esc(it.checklist)}</div>
+      <select id="od-ans-${it.id}" style="font-size:10.5px; font-weight:700; border-radius:999px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:${OD_ANSWER_COLOR[it.answer]||'var(--text-faint)'}; padding:2px 6px;">
+        ${["yes","no","partial","pending"].map(v=>`<option value="${v}" ${it.answer===v?'selected':''}>${OD_ANSWER_LABEL[v]}</option>`).join("")}
+      </select>
     </div>
-    <div class="grid grid-2">
-      <div class="card">
-        <h3>Coaching System</h3>
-        <table class="dtable"><thead><tr><th>LC</th><th>Coach</th><th>Last</th><th>Next</th><th>Status</th></tr></thead><tbody>${coachRows}</tbody></table>
-      </div>
-      <div class="card">
-        <h3>Recruitment Network Management</h3>
-        <table class="dtable"><thead><tr><th>LC</th><th>Applicants</th><th>Accepted</th><th>Active</th><th>Conv.</th></tr></thead><tbody>${recruitRows}</tbody></table>
-      </div>
+    <div class="grid grid-2" style="gap:6px; margin-top:5px;">
+      <input id="od-went-${it.id}" placeholder="Went well" value="${esc(it.went_well||'')}" style="font-size:10.5px; padding:5px 7px; border-radius:5px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:var(--text-secondary);">
+      <input id="od-need-${it.id}" placeholder="Needs to be improved" value="${esc(it.needs_improvement||'')}" style="font-size:10.5px; padding:5px 7px; border-radius:5px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:var(--text-secondary);">
     </div>
-    <div class="card placeholder-card" style="margin-top:14px;"><h3>Still being charted</h3><ul class="module-list">
-      <li>🗺️ <span><b>OD Processes</b> — structure, position descriptions, planning, governance maturity per LC</span></li>
-      <li>🗺️ <span><b>Leadership Rituals &amp; Meetings</b> — see Meetings &amp; Rituals tab</span></li>
-    </ul></div>`;
+  </div>`;
 }
 
-/* ---------- render: Brand Corner ---------- */
-function renderBrand(){
+async function renderOD(){
+  const el = document.getElementById("view-od");
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("od") + `<div class="card">Sign in to see the OD workspace.</div>`; return; }
+  const [items, coaching, expansions] = await Promise.all([dbFetchODItems(), dbFetchCoaching(), dbFetchExpansions()]);
+  const total = items.length;
+  const yesCount = items.filter(i=>i.answer==="yes").length;
+  const pct = total ? Math.round(1000*yesCount/total)/10 : 0;
+
+  const pillars = [];
+  items.forEach(it=>{
+    let p = pillars.find(p=>p.name===it.pillar);
+    if(!p){ p = { name:it.pillar, items:[] }; pillars.push(p); }
+    p.items.push(it);
+  });
+  const pillarHtml = pillars.map(p=>{
+    const pYes = p.items.filter(i=>i.answer==="yes").length;
+    const pPct = p.items.length ? Math.round(1000*pYes/p.items.length)/10 : 0;
+    const cats = [];
+    p.items.forEach(it=>{
+      let c = cats.find(c=>c.name===it.category);
+      if(!c){ c = { name:it.category, items:[] }; cats.push(c); }
+      c.items.push(it);
+    });
+    const catsHtml = cats.map(c=>`
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--gold-bright); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.03em;">${esc(c.name)}</div>
+        ${c.items.map(odItemRow).join("")}
+      </div>`).join("");
+    return `<div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">${esc(p.name)}</h3>
+        <span class="tabular" style="font-weight:800; color:${odScoreColor(pPct)};">${pPct}% <span style="color:var(--text-faint); font-weight:500;">(${pYes}/${p.items.length})</span></span>
+      </div>
+      ${catsHtml}
+    </div>`;
+  }).join("");
+
+  const memberOptions = MEMBERS_CACHE.map(m=>`<option value="${esc(m.full_name||m.email)}">${esc(m.full_name||m.email)}</option>`).join("");
+  const coachRows = coaching.map(c=>`
+    <tr><td class="nm-cell">${esc(c.lc_name)}</td><td>${esc(c.coach_name||"—")}</td>
+      <td class="tabular">${c.last_session||"—"}</td><td class="tabular">${c.next_session||"—"}</td>
+      <td><span class="tier-pill ${c.status==='overdue'?'tier-critical':'tier-healthy'}">${c.status==='overdue'?'Overdue':'On track'}</span></td>
+      <td>${isLead()?`<button class="btn-ghost" onclick="dbDeleteCoaching('${c.id}').then(renderOD)">Remove</button>`:""}</td>
+    </tr>`).join("");
+  const expansionRows = expansions.map(x=>`
+    <tr><td class="nm-cell">${esc(x.name)}</td><td>${esc(x.city||"—")}</td>
+      <td><span class="tier-pill tier-support-needed">${esc(EXPANSION_STAGE_LABEL[x.stage]||x.stage)}</span></td>
+      <td class="tabular">${x.target_date||"—"}</td><td style="font-size:11px;">${esc(x.notes||"—")}</td>
+      <td>${isLead()?`<button class="btn-ghost" onclick="dbDeleteExpansion('${x.id}').then(renderOD)">Remove</button>`:""}</td>
+    </tr>`).join("");
+
+  el.innerHTML = pageHead("od") + `
+    <div class="card" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div><h3 style="margin:0;">OD Process Implementation</h3><div style="font-size:11px; color:var(--text-faint); margin-top:2px;">From the team's self-assessment. Edit any answer, proof, or note directly below — it saves automatically.</div></div>
+      <div class="kpi-value tabular" style="color:${odScoreColor(pct)};">${pct}%</div>
+    </div>
+    ${pillarHtml}
+    <div class="card" style="margin-top:6px; border-color:rgba(224,180,84,0.35);">
+      <h3>🧭 MCVP OD Workspace — Coaching &amp; Expansion Management</h3>
+      <div style="font-size:11px; color:var(--text-faint); margin-bottom:12px;">A real, editable space for the MCVP OD to maintain — empty until filled in, no invented numbers.</div>
+      <div class="grid grid-2">
+        <div>
+          <h4 style="margin:0 0 8px;">Coaching Data</h4>
+          <table class="dtable"><thead><tr><th>LC</th><th>Coach</th><th>Last</th><th>Next</th><th>Status</th><th></th></tr></thead>
+            <tbody>${coachRows || `<tr><td colspan="6" style="color:var(--text-faint); font-size:11.5px;">No coaching entries yet — add the first one below.</td></tr>`}</tbody></table>
+          <div class="form-row" style="margin-top:8px;">
+            <label>LC<input id="coachLc" placeholder="e.g. Rabat"></label>
+            <label>Coach<select id="coachName"><option value="">—</option>${memberOptions}</select></label>
+            <label>Last session<input id="coachLast" type="date"></label>
+            <label>Next session<input id="coachNext" type="date"></label>
+            <label>Status<select id="coachStatus"><option value="on-track">On track</option><option value="overdue">Overdue</option></select></label>
+            <button class="btn-gold" id="coachAddBtn">Add</button>
+          </div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px;">Expansion Management</h4>
+          <table class="dtable"><thead><tr><th>Name</th><th>City</th><th>Stage</th><th>Target</th><th>Notes</th><th></th></tr></thead>
+            <tbody>${expansionRows || `<tr><td colspan="6" style="color:var(--text-faint); font-size:11.5px;">No expansions tracked yet — add the first one below.</td></tr>`}</tbody></table>
+          <div class="form-row" style="margin-top:8px;">
+            <label>Name<input id="expName" placeholder="e.g. Settat"></label>
+            <label>City<input id="expCity"></label>
+            <label>Stage<select id="expStage">${Object.entries(EXPANSION_STAGE_LABEL).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
+            <label>Target date<input id="expTarget" type="date"></label>
+            <label>Notes<input id="expNotes"></label>
+            <button class="btn-gold" id="expAddBtn">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById("coachAddBtn").addEventListener("click", async ()=>{
+    const lc_name = document.getElementById("coachLc").value.trim();
+    if(!lc_name) return;
+    await dbCreateCoaching({
+      lc_name, coach_name: document.getElementById("coachName").value,
+      last_session: document.getElementById("coachLast").value, next_session: document.getElementById("coachNext").value,
+      status: document.getElementById("coachStatus").value
+    });
+    renderOD();
+  });
+  document.getElementById("expAddBtn").addEventListener("click", async ()=>{
+    const name = document.getElementById("expName").value.trim();
+    if(!name) return;
+    await dbCreateExpansion({
+      name, city: document.getElementById("expCity").value, stage: document.getElementById("expStage").value,
+      target_date: document.getElementById("expTarget").value, notes: document.getElementById("expNotes").value
+    });
+    renderOD();
+  });
+  items.forEach(it=>{
+    const ansEl = document.getElementById("od-ans-"+it.id);
+    if(ansEl) ansEl.addEventListener("change", ()=>{
+      ansEl.style.color = OD_ANSWER_COLOR[ansEl.value]||"var(--text-faint)";
+      dbUpdateODItem(it.id, { answer: ansEl.value }).then(renderOD);
+    });
+    const wentEl = document.getElementById("od-went-"+it.id);
+    if(wentEl) wentEl.addEventListener("blur", ()=> dbUpdateODItem(it.id, { went_well: wentEl.value }));
+    const needEl = document.getElementById("od-need-"+it.id);
+    if(needEl) needEl.addEventListener("blur", ()=> dbUpdateODItem(it.id, { needs_improvement: needEl.value }));
+  });
+}
+
+/* ---------- render: Brand Corner (real workspace) ----------
+   The 11-stage pipeline framework is the team's agreed process; the
+   prospects in it are real entries the Brand team adds here — never
+   pre-loaded sample companies. Starts empty. */
+const BD_STAGES = ["Lead","Qualified","Contacted","Meeting set","Proposal sent","Negotiation","Verbal yes","Contract sent","Signed","Invoiced","Collected"];
+async function renderBrand(){
   const el = document.getElementById("view-brand");
-  const bd = DETAIL.bdPipeline;
-  const totalStages = bd.stages.length;
-  const pipeRows = bd.prospects.map(p=>`
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("brand") + `<div class="card">Sign in to see the Brand workspace.</div>`; return; }
+  const prospects = await dbFetchBrandPipeline();
+  const totalValue = prospects.reduce((a,p)=>a+Number(p.value||0),0);
+  const collected = prospects.filter(p=>p.stage>=11).reduce((a,p)=>a+Number(p.value||0),0);
+  const signed = prospects.filter(p=>p.stage>=9).length;
+  const pipeRows = prospects.map(p=>`
     <div class="funnel-row">
       <div class="nm-cell" style="font-size:11.5px;">${esc(p.name)}</div>
-      <div class="pipeline-track">${bd.stages.map((s,i)=>`<div class="pipeline-seg ${i<p.stage?'filled':''}" title="${esc(s)}"></div>`).join("")}</div>
-      <div class="tabular" style="width:90px; text-align:right; font-size:11.5px; color:var(--gold-bright); font-weight:700;">${fmt(p.value)} MAD</div>
+      <div class="pipeline-track">${BD_STAGES.map((s,i)=>`<div class="pipeline-seg ${i<p.stage?'filled':''}" title="${esc(s)}"></div>`).join("")}</div>
+      <div class="tabular" style="width:90px; text-align:right; font-size:11.5px; color:var(--gold-bright); font-weight:700;">${fmt(Number(p.value||0))} MAD</div>
+      ${isLead()?`<button class="btn-ghost" style="margin-left:8px;" onclick="dbDeleteBrandPipelineEntry('${p.id}').then(renderBrand)">Remove</button>`:""}
     </div>`).join("");
-  const totalValue = bd.prospects.reduce((a,p)=>a+p.value,0);
-  const collected = bd.prospects.filter(p=>p.stage>=11).reduce((a,p)=>a+p.value,0);
-  el.innerHTML = pageHead("brand", pendingDataBanner("BD pipeline")) + `
+  el.innerHTML = pageHead("brand") + `
+    <div class="coming-banner" style="color:var(--status-warning); border-color:rgba(251,179,21,0.3); background:rgba(251,179,21,0.08);">🗂️ This is a real workspace — add partners below as deals progress. Nothing here is sample data.</div>
     <div class="grid grid-3" style="margin-bottom:14px;">
-      <div class="card"><h3>Pipeline value</h3><div class="kpi-value tabular">${fmt(totalValue)} MAD</div><div class="kpi-target">across ${bd.prospects.length} active prospects</div></div>
+      <div class="card"><h3>Pipeline value</h3><div class="kpi-value tabular">${fmt(totalValue)} MAD</div><div class="kpi-target">across ${prospects.length} active prospect${prospects.length===1?'':'s'}</div></div>
       <div class="card"><h3>Collected</h3><div class="kpi-value tabular" style="color:var(--status-good);">${fmt(collected)} MAD</div><div class="kpi-target">of ${fmt(DATA.national.revenue.target)} MAD target</div></div>
-      <div class="card"><h3>Partners signed</h3><div class="kpi-value tabular">${DATA.national.partners.current}</div><div class="kpi-target">of ${DATA.national.partners.target} target</div></div>
+      <div class="card"><h3>Partners signed</h3><div class="kpi-value tabular">${signed}</div><div class="kpi-target">of ${DATA.national.partners.target} target</div></div>
     </div>
     <div class="card" style="margin-bottom:14px;">
-      <h3>Business Development &amp; Partnerships — ${totalStages}-stage pipeline</h3>
-      <div style="font-size:10px; color:var(--text-faint); margin-bottom:8px;">${bd.stages.map((s,i)=>i+1+". "+s).join(" · ")}</div>
-      ${pipeRows}
+      <h3>Business Development &amp; Partnerships — ${BD_STAGES.length}-stage pipeline</h3>
+      <div style="font-size:10px; color:var(--text-faint); margin-bottom:8px;">${BD_STAGES.map((s,i)=>i+1+". "+s).join(" · ")}</div>
+      ${pipeRows || `<div style="color:var(--text-faint); font-size:12px;">No partners in the pipeline yet — add the first one below.</div>`}
+      <div class="form-row" style="margin-top:12px;">
+        <label>Partner name<input id="bdName" placeholder="e.g. Maroc Telecom"></label>
+        <label>Stage<select id="bdStage">${BD_STAGES.map((s,i)=>`<option value="${i+1}">${i+1}. ${esc(s)}</option>`).join("")}</select></label>
+        <label>Value (MAD)<input id="bdValue" type="number" min="0" placeholder="0"></label>
+        <button class="btn-gold" id="bdAddBtn">Add partner</button>
+      </div>
     </div>
     <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
       <li>🗺️ <span><b>Online Marketing</b> — content calendar, reach, engagement, sign-ups per platform</span></li>
       <li>🗺️ <span><b>Offline Marketing &amp; Market Penetration</b> — university mapping, activations, leads/SUs per campus</span></li>
     </ul></div>`;
+  document.getElementById("bdAddBtn").addEventListener("click", async ()=>{
+    const name = document.getElementById("bdName").value.trim();
+    if(!name) return;
+    await dbCreateBrandPipelineEntry({ name, stage: Number(document.getElementById("bdStage").value), value: Number(document.getElementById("bdValue").value)||0 });
+    renderBrand();
+  });
 }
 
 /* ---------- render: OPS Corner ---------- */
@@ -1312,21 +1430,9 @@ function renderAll(){
 (async function init(){
   const authed = await initAuth();
   if(!authed) return; // auth gate is showing; nothing else renders until signed in
-  renderAll(); // paint immediately with sample data
-  const note = document.getElementById("dataNote");
+  renderAll(); // paint immediately with sample data (OD Corner & Brand Corner already load their own real workspace data async)
 
-  // OD Corner feed — LC health, coaching, recruitment, synced server-side
-  // from Ali's team-locked EXPA endpoints once that sync is wired up.
-  const odData = await fetchODData();
-  if(odData){
-    DETAIL.lcs = odData.health.map(h=>({ name:h.lc_name, score:h.score, tier:h.tier, dims:h.dims||{}, members:h.members, atRisk:!!h.at_risk }));
-    DETAIL.coaching = odData.coaching.map(c=>({ lc:c.lc_name, coach:c.coach_name, last:c.last_session, next:c.next_session, status:c.status }));
-    DETAIL.recruitment = odData.recruitment.map(r=>({ lc:r.lc_name, applicants:r.applicants, accepted:r.accepted, active:r.active, conv:r.conversion }));
-    const newest = odData.health.reduce((a,h)=> h.updated_at && (!a || h.updated_at>a) ? h.updated_at : a, null);
-    OD_AS_OF = newest ? new Date(newest).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : null;
-    OD_LIVE = true;
-    renderOD();
-  }
+  const note = document.getElementById("dataNote");
 
   // Essence feed — real EXPA numbers for APDs & Sign-ups, no token needed.
   const essence = await fetchEssenceData();
