@@ -338,7 +338,7 @@ async function fetchExpaData(){
     //   filters[created_at], [date_approved], [date_realized] -> SU / APD / realized dates
     // Testing incoming (opportunity_home_mc=1552) first, unfiltered by status,
     // over the campaign period (since Aug 1 2026).
-    const probePath = "/applications.json?filters[person_home_mc][]=1552&per_page=5";
+    const probePath = "/applications.json?filters[person_home_mc][]=1785&per_page=5";
     const probe = await expaGet(probePath, token);
     status.probe = { path: probePath, ok: probe.ok, httpStatus: probe.status, body: probe.json };
   }catch(e){
