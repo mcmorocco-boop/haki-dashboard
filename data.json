@@ -1,0 +1,28 @@
+{
+  "source": "https://essence.aiesecmorocco.com/api/core (public, no token — see EXPA_API_GUIDE_for_Rayen.md)",
+  "fetched_at": "2026-12-16T15:08:47.147Z",
+  "essence_updated_at": "2026-12-16T14:23:58.073Z",
+  "term": { "label": "MC term 26.27", "start": "2026-08-01", "end": "2026-12-16" },
+  "national": {
+    "su": 7656,
+    "apd": 204,
+    "realized": 66,
+    "perProgramme": {
+      "ogv": { "applied": 9896, "an_accepted": 88, "approved": 81, "realized": 43 },
+      "ogt": { "applied": 4705, "an_accepted": 30, "approved": 26, "realized": 15 },
+      "igv": { "applied": 336, "an_accepted": 103, "approved": 97, "realized": 8 },
+      "igte": { "applied": 16, "an_accepted": 0, "approved": 0, "realized": 0 }
+    }
+  },
+  "lcs": [
+    { "name": "Marrakech", "signups": 646, "approved": 3, "realized": 0 },
+    { "name": "Casablanca", "signups": 1981, "approved": 118, "realized": 34 },
+    { "name": "Rabat", "signups": 779, "approved": 21, "realized": 5 },
+    { "name": "Tangier", "signups": 501, "approved": 11, "realized": 1 },
+    { "name": "Agadir", "signups": 907, "approved": 9, "realized": 7 },
+    { "name": "Morocco (MC)", "signups": 1229, "approved": 13, "realized": 4 },
+    { "name": "Ben Guerir", "signups": 273, "approved": 9, "realized": 1 },
+    { "name": "Meknes", "signups": 455, "approved": 14, "realized": 6 },
+    { "name": "Oujda", "signups": 74, "approved": 0, "realized": 0 }
+  ]
+}

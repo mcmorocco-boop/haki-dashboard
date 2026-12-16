@@ -1,0 +1,34 @@
+name: Update EXPA data
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes — Essence itself refreshes hourly (07:15-23:15)
+  workflow_dispatch: {}       # lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch Essence feed and write data.json
+        run: node scripts/fetch-expa.js
+
+      - name: Commit data.json if it changed
+        run: |
+          git config user.name "HAKI Dashboard Bot"
+          git config user.email "haki-bot@example.com"
+          if git diff --quiet -- data.json; then
+            echo "no change"
+          else
+            git add data.json
+            git commit -m "Update EXPA data ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+            git push
+          fi

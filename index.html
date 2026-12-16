@@ -407,12 +407,36 @@ function mapExpaResponse(expaJson){
   return null;
 }
 
+/* ======================================================================
+   ESSENCE FEED (real, live EXPA numbers — no token needed)
+   ----------------------------------------------------------------------
+   https://essence.aiesecmorocco.com/api/core already aggregates EXPA data
+   hourly, publicly, no access token required. It sends no CORS headers
+   though, so a browser on this site's own origin (mcmorocco-boop.github.io)
+   can never call it directly (confirmed: "Failed to fetch"). A GitHub
+   Actions workflow (.github/workflows/update-expa-data.yml) fetches it
+   server-side every 30 minutes and commits a small same-origin data.json
+   — see scripts/fetch-expa.js and EXPA_API_GUIDE_for_Rayen.md.
+   This page just reads ./data.json: no token, no CORS problem, ever.
+   ====================================================================== */
+async function fetchEssenceData(){
+  try{
+    const res = await fetch("./data.json", { cache:"no-store" });
+    if(!res.ok) return null;
+    const d = await res.json();
+    if(!d || !d.national) return null;
+    return d;
+  }catch(e){
+    return null;
+  }
+}
+
 /* ============== SAMPLE DATA (shown until EXPA is wired and enabled) ============== */
 const SAMPLE = {
   updated: "2026-12-15",
   national: {
-    exchange: { label:"Exchange achievements", unit:"", current:612, target:1500, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:58},{m:"Sep",v:140},{m:"Oct",v:238},{m:"Nov",v:410},{m:"Dec",v:612} ] },
-    sus: { label:"Marketing Sign-ups", unit:"", current:18400, target:50000, corner:"Brand", owner:"Ikhlass", monthly:[ {m:"Aug",v:2100},{m:"Sep",v:5600},{m:"Oct",v:9800},{m:"Nov",v:14200},{m:"Dec",v:18400} ] },
+    exchange: { label:"APDs", unit:"", current:204, target:1500, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:30},{m:"Sep",v:70},{m:"Oct",v:120},{m:"Nov",v:168},{m:"Dec",v:204} ] },
+    sus: { label:"Sign-ups", unit:"", current:7656, target:50000, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:1200},{m:"Sep",v:2900},{m:"Oct",v:4500},{m:"Nov",v:6200},{m:"Dec",v:7656} ] },
     partners: { label:"Business partners", unit:"", current:4, target:10, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:1},{m:"Oct",v:2},{m:"Nov",v:3},{m:"Dec",v:4} ] },
     revenue: { label:"Partnership revenue", unit:" MAD", current:180000, target:1000000, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:25000},{m:"Oct",v:70000},{m:"Nov",v:130000},{m:"Dec",v:180000} ] }
   },
@@ -533,7 +557,7 @@ function renderKpis(){
       <div class="kpi-value tabular">${fmt(d.current)}${esc(d.unit)}</div>
       <div class="kpi-target tabular">of ${fmt(d.target)}${esc(d.unit)} target · owner ${esc(d.owner)}</div>
       <div class="bar-track" style="margin-top:9px;"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));"></div></div>
-      <div class="kpi-pct" style="margin-top:5px; color:var(--gold-bright);">${pct}% reached</div>
+      <div class="kpi-pct" style="margin-top:5px; color:var(--gold-bright);">${pct}% reached${d.live ? ` <span style="color:var(--status-good); font-weight:700;">· ✓ live${d.asOf?`, as of ${d.asOf}`:""}</span>` : ` <span style="color:var(--text-faint); font-weight:500;">· sample</span>`}</div>
     </div>`;
   }).join("");
 }
@@ -949,9 +973,28 @@ function renderAll(){
 
 (async function init(){
   renderAll(); // paint immediately with sample data
+  const note = document.getElementById("dataNote");
+
+  // Essence feed — real EXPA numbers for APDs & Sign-ups, no token needed.
+  const essence = await fetchEssenceData();
+  let essenceLive = false;
+  if(essence && essence.national){
+    const asOf = essence.fetched_at ? new Date(essence.fetched_at).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : null;
+    DATA.national.exchange.current = essence.national.apd;
+    DATA.national.exchange.live = true;
+    DATA.national.exchange.asOf = asOf;
+    DATA.national.sus.current = essence.national.su;
+    DATA.national.sus.live = true;
+    DATA.national.sus.asOf = asOf;
+    window.__essence = essence;
+    essenceLive = true;
+    renderAll();
+  }
+
+  // Token-based EXPA fetch — currently identity-check only (see Settings);
+  // will take over fully once EXPA_CONFIG.statsPath is confirmed.
   const { live, status } = await fetchExpaData();
   window.__expaStatus = status;
-  const note = document.getElementById("dataNote");
   if(live){
     DATA = live;
     note.textContent = "✓ Live from EXPA";
@@ -959,6 +1002,11 @@ function renderAll(){
     note.style.background = "rgba(10,172,35,0.1)";
     note.style.borderColor = "rgba(10,172,35,0.3)";
     renderAll();
+  } else if(essenceLive){
+    note.textContent = "✓ APDs & Sign-ups live (EXPA via Essence) · Partners & Revenue still sample";
+    note.style.color = "var(--status-good)";
+    note.style.background = "rgba(10,172,35,0.1)";
+    note.style.borderColor = "rgba(10,172,35,0.3)";
   } else if(status.connected){
     note.textContent = "◐ Connected as " + status.personName + " — stats not wired yet";
     note.style.color = "var(--status-warning)";
