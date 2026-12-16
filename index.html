@@ -319,8 +319,24 @@ async function fetchExpaData(){
     status.error = "Could not reach gis-api.aiesec.org from this browser (" + (e && e.message || e) + "). This likely means the API blocks direct browser calls from this site (CORS) — if so, the fix is a GitHub Actions job that fetches server-side and writes data.json.";
     return { live:null, status };
   }
+  // Probe: try the v2 REST API with the same filter[...] shape the real EXPA
+  // Performance Analytics UI uses internally (confirmed via its own Network
+  // tab: filter[committee]=<entity id>, filter[date_opened_at][from/to]=...).
+  // This is exploratory — we don't yet know if gis-api.aiesec.org/v2 accepts
+  // this filter syntax, or what applications.json's real date field is
+  // called. Result goes to status.probe for the Settings debug panel; it
+  // does NOT feed the KPI tiles yet (that still needs mapExpaResponse wired
+  // once we've confirmed a working shape).
+  try{
+    const since = "2026-08-01", today = new Date().toISOString().slice(0,10);
+    const probePath = "/opportunities.json?filter[committee]=1785&filter[date_opened_at][from]="+since+"&filter[date_opened_at][to]="+today;
+    const probe = await expaGet(probePath, token);
+    status.probe = { path: probePath, ok: probe.ok, httpStatus: probe.status, body: probe.json };
+  }catch(e){
+    status.probe = { error: "Probe request failed: " + (e && e.message || e) };
+  }
   if(!EXPA_CONFIG.statsPath){
-    status.error = "Connected to EXPA, but the Performance Analytics stats endpoint isn't confirmed yet — still showing sample numbers for the KPIs.";
+    status.error = "Connected to EXPA, but the Performance Analytics stats endpoint isn't confirmed yet — still showing sample numbers for the KPIs. See the probe result below for what the v2 REST API returned when asked the same way the real Performance Analytics page filters its data.";
     return { live:null, status };
   }
   try{
@@ -582,6 +598,7 @@ function renderSettings(el){
         </div>
         ${!EXPA_CONFIG.statsPath ? `<div style="margin-top:10px; font-size:11.5px; color:var(--text-faint);">Identity check only for now — the Performance Analytics stats endpoint isn't confirmed yet, so KPI numbers stay on sample data even once connected.</div>` : ""}
         ${status.raw ? `<details style="margin-top:12px;"><summary style="cursor:pointer; font-size:11.5px; color:var(--text-faint);">Raw /current_person.json response (for debugging field names — screenshot this if asked)</summary><pre style="margin-top:8px; padding:10px; background:var(--ink-navy-0); border:1px solid var(--hairline); border-radius:6px; font-size:10.5px; color:var(--text-secondary); white-space:pre-wrap; word-break:break-all; max-height:260px; overflow:auto;">${esc(JSON.stringify(status.raw, null, 2))}</pre></details>` : ""}
+        ${status.probe ? `<details style="margin-top:8px;" open><summary style="cursor:pointer; font-size:11.5px; color:var(--text-faint);">Stats endpoint probe — /opportunities.json?filter[committee]=1785&amp;filter[date_opened_at]... (screenshot this if asked)</summary><pre style="margin-top:8px; padding:10px; background:var(--ink-navy-0); border:1px solid var(--hairline); border-radius:6px; font-size:10.5px; color:var(--text-secondary); white-space:pre-wrap; word-break:break-all; max-height:260px; overflow:auto;">${esc(JSON.stringify(status.probe, null, 2))}</pre></details>` : ""}
       </div>
       <div class="card">
         <h3>Team roster</h3>
