@@ -515,6 +515,19 @@ async function dbCreateBrandPipelineEntry({ name, stage, value, notes }){
 }
 async function dbDeleteBrandPipelineEntry(id){ await sb.from("brand_partners_pipeline").delete().eq("id", id); }
 
+/* ---------- OPS Corner workspace: DB helpers ----------
+   Real monthly exchange funnel (SU → Applied → Approved → Accepted →
+   Realized) per product, scoped to the current MC term (1 Aug 2026 –
+   30 Jul 2027). Pre-seeded at zero for every product/month so the
+   grid is ready to fill in — no invented numbers. */
+async function dbFetchOpsExchange(){
+  const { data } = await sb.from("ops_exchange_data").select("*").order("month_key");
+  return data || [];
+}
+async function dbUpdateOpsExchange(product, month_key, patch){
+  await sb.from("ops_exchange_data").update({ ...patch, updated_by: CURRENT_MEMBER.id, updated_at: new Date().toISOString() }).eq("product", product).eq("month_key", month_key);
+}
+
 /* ======================================================================
    SUPABASE — accounts, rituals, tasks, reports
    ----------------------------------------------------------------------
@@ -764,17 +777,10 @@ const DETAIL = {
     { name:"Tangier", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
     { name:"El Jadida", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
   ],
-  // coaching, recruitment and bdPipeline sample data removed — OD Corner
-  // and Brand Corner are now real workspaces backed by Supabase
-  // (lc_coaching/od_expansions/od_process_items, brand_partners_pipeline).
-  exchangeFunnel: [
-    { product:"oGV", su:3200, applicant:1180, approved:640, accepted:520, realized:410 },
-    { product:"oGTa", su:5400, applicant:1890, approved:980, accepted:790, realized:612 },
-    { product:"oGTe", su:4100, applicant:1340, approved:710, accepted:560, realized:421 },
-    { product:"iGV", su:980, applicant:410, approved:220, accepted:180, realized:131 },
-    { product:"iGTa", su:1240, applicant:520, approved:290, accepted:230, realized:168 },
-    { product:"iGTe", su:760, applicant:310, approved:160, accepted:120, realized:86 }
-  ],
+  // coaching, recruitment, bdPipeline and exchangeFunnel sample data removed
+  // — OD Corner, Brand Corner and OPS Corner are now real workspaces backed
+  // by Supabase (lc_coaching/od_expansions/od_process_items,
+  // brand_partners_pipeline, ops_exchange_data).
   rituals: [
     { name:"Weekly MC Sync", cadence:"Weekly", last:"2026-12-14", next:"2026-12-21", completion:96, owner:"All MC" },
     { name:"O2O — OD Head ↔ LCPs", cadence:"Bi-weekly", last:"2026-12-10", next:"2026-12-24", completion:83, owner:"Oualid Mejdoubi" },
@@ -1171,32 +1177,98 @@ async function renderBrand(){
   });
 }
 
-/* ---------- render: OPS Corner ---------- */
-function renderOPS(){
+/* ---------- render: OPS Corner (real workspace) ----------
+   Monthly exchange funnel (SU → Applied → Approved → Accepted →
+   Realized) per product, scoped to the current MC term — 1 Aug 2026
+   through 30 Jul 2027 — and nothing else. Every cell starts at 0 and
+   is filled in by the OPS team; no invented figures. */
+const OPS_PRODUCTS = ["oGV","oGTa","oGTe","iGV","iGTa","iGTe"];
+const OPS_TERM_START = "2026-08-01", OPS_TERM_END = "2027-07-30";
+const OPS_MONTHS = (()=>{
+  const out = []; let y=2026, m=8;
+  for(let i=0;i<12;i++){ out.push(`${y}-${String(m).padStart(2,"0")}`); m++; if(m>12){ m=1; y++; } }
+  return out;
+})();
+const opsMonthLabel = key => { const [y,m] = key.split("-"); return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m)-1] + " " + y.slice(2); };
+const OPS_STAGE_NAMES = ["su","applicant","approved","accepted","realized"];
+const OPS_STAGE_LABELS = ["SU","Applied","Approved","Accepted","Realized"];
+const OPS_STAGE_COLORS = ["#6f8098","#8a6a2c","#e0b454","#f2cd7a","#0aac23"];
+
+function opsMonthRow(product, m, row){
+  const r = row || { su:0, applicant:0, approved:0, accepted:0, realized:0 };
+  const field = (stage) => `<input type="number" min="0" id="ops-${stage}-${product}-${m}" value="${r[stage]||0}" style="width:100%; font-size:10.5px; padding:4px 5px; border-radius:5px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:var(--text-secondary); text-align:right;">`;
+  return `<tr>
+    <td class="tabular" style="font-size:10.5px; color:var(--text-faint); white-space:nowrap;">${opsMonthLabel(m)}</td>
+    <td>${field("su")}</td><td>${field("applicant")}</td><td>${field("approved")}</td><td>${field("accepted")}</td><td>${field("realized")}</td>
+  </tr>`;
+}
+
+async function renderOPS(){
   const el = document.getElementById("view-ops");
-  const stageColors = ["#6f8098","#8a6a2c","#e0b454","#f2cd7a","#0aac23"];
-  const stageNames = ["su","applicant","approved","accepted","realized"];
-  const stageLabels = ["SU","Applied","Approved","Accepted","Realized"];
-  const funnelRows = DETAIL.exchangeFunnel.map(f=>`
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("ops") + `<div class="card">Sign in to see the OPS workspace.</div>`; return; }
+  const rows = await dbFetchOpsExchange();
+  const byKey = {};
+  rows.forEach(r=> byKey[r.product+"|"+r.month_key] = r);
+
+  const totals = {};
+  OPS_PRODUCTS.forEach(p=>{
+    totals[p] = { su:0, applicant:0, approved:0, accepted:0, realized:0 };
+    OPS_MONTHS.forEach(m=>{
+      const r = byKey[p+"|"+m];
+      if(r) OPS_STAGE_NAMES.forEach(s=> totals[p][s] += Number(r[s]||0));
+    });
+  });
+  const totalRealized = OPS_PRODUCTS.reduce((a,p)=>a+totals[p].realized,0);
+  const todayKey = new Date().toISOString().slice(0,7);
+  const currentMonthRealized = OPS_PRODUCTS.reduce((a,p)=>{ const r = byKey[p+"|"+todayKey]; return a + (r?Number(r.realized||0):0); },0);
+
+  const funnelRows = OPS_PRODUCTS.map(p=>`
     <div class="funnel-row">
-      <div class="nm-cell">${esc(f.product)}</div>
-      <div class="funnel-stages">${stageNames.map((s,i)=>`<div class="funnel-stage" style="background:${stageColors[i]};"><span class="n">${fmt(f[s])}</span><span class="l">${stageLabels[i]}</span></div>`).join("")}</div>
+      <div class="nm-cell">${esc(p)}</div>
+      <div class="funnel-stages">${OPS_STAGE_NAMES.map((s,i)=>`<div class="funnel-stage" style="background:${OPS_STAGE_COLORS[i]};"><span class="n">${fmt(totals[p][s])}</span><span class="l">${OPS_STAGE_LABELS[i]}</span></div>`).join("")}</div>
     </div>`).join("");
-  const totalRealized = DETAIL.exchangeFunnel.reduce((a,f)=>a+f.realized,0);
+
+  const productTables = OPS_PRODUCTS.map(p=>`
+    <details style="margin-bottom:8px;">
+      <summary style="cursor:pointer; font-size:11.5px; font-weight:700; color:var(--gold-bright); padding:6px 0;">${esc(p)} <span style="color:var(--text-faint); font-weight:500;">— ${fmt(totals[p].realized)} realized this term</span></summary>
+      <table class="dtable" style="margin-top:4px;">
+        <thead><tr><th>Month</th><th>SU</th><th>Applied</th><th>Approved</th><th>Accepted</th><th>Realized</th></tr></thead>
+        <tbody>${OPS_MONTHS.map(m=>opsMonthRow(p, m, byKey[p+"|"+m])).join("")}</tbody>
+      </table>
+    </details>`).join("");
+
   el.innerHTML = pageHead("ops") + `
+    <div class="card" style="margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div><h3 style="margin:0;">MC Term 2026/2027</h3><div style="font-size:11px; color:var(--text-faint); margin-top:2px;">1 Aug 2026 – 30 Jul 2027 · edit any cell below, it saves automatically. Starts at 0 — no invented numbers.</div></div>
+    </div>
     <div class="grid grid-3" style="margin-bottom:14px;">
-      <div class="card"><h3>Total realized</h3><div class="kpi-value tabular">${fmt(totalRealized)}</div><div class="kpi-target">across all 6 products</div></div>
-      <div class="card"><h3>National exchange target</h3><div class="kpi-value tabular">${fmt(DATA.national.exchange.current)}</div><div class="kpi-target">of ${fmt(DATA.national.exchange.target)} target</div></div>
-      <div class="card"><h3>OPS Corner score</h3><div class="kpi-value tabular" style="color:${scoreColor(DATA.corners.ops.score)};">${DATA.corners.ops.score}</div><div class="kpi-target">composite health</div></div>
+      <div class="card"><h3>Total realized</h3><div class="kpi-value tabular">${fmt(totalRealized)}</div><div class="kpi-target">across all 6 products, this MC term</div></div>
+      <div class="card"><h3>This month (${opsMonthLabel(todayKey)})</h3><div class="kpi-value tabular">${fmt(currentMonthRealized)}</div><div class="kpi-target">realized, all products</div></div>
+      <div class="card"><h3>National exchange (EXPA)</h3><div class="kpi-value tabular">${fmt(DATA.national.exchange.current)}</div><div class="kpi-target">of ${fmt(DATA.national.exchange.target)} target</div></div>
     </div>
     <div class="card" style="margin-bottom:14px;">
-      <h3>Exchange Performance — funnel per product</h3>
+      <h3>Exchange Performance — funnel per product (MC term to date)</h3>
       ${funnelRows}
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <h3>Monthly data entry — Aug 2026 to Jul 2027</h3>
+      <div style="font-size:11px; color:var(--text-faint); margin-bottom:8px;">Expand a product to log its monthly funnel numbers.</div>
+      ${productTables}
     </div>
     <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
       <li>🗺️ <span><b>Product Development</b> — sustainability checklist per product manager</span></li>
       <li>🗺️ <span><b>International Relations Management</b> — partner-entity pipeline, world map, performance by country/entity/product</span></li>
     </ul></div>`;
+
+  OPS_PRODUCTS.forEach(p=> OPS_MONTHS.forEach(m=>{
+    OPS_STAGE_NAMES.forEach(stage=>{
+      const elInput = document.getElementById(`ops-${stage}-${p}-${m}`);
+      if(elInput) elInput.addEventListener("blur", ()=>{
+        const val = Math.max(0, Number(elInput.value)||0);
+        dbUpdateOpsExchange(p, m, { [stage]: val });
+      });
+    });
+  }));
 }
 
 /* ---------- render: LCs Command Center ---------- */
