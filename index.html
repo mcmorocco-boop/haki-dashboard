@@ -266,42 +266,76 @@
    style, and query shape against your own EXPA access / AIESEC's internal
    docs, and adjust EXPA_CONFIG and mapExpaResponse() accordingly.
    ====================================================================== */
+// The token lives ONLY in this browser's localStorage — entered via the
+// Settings page, never hardcoded here, never committed to the repo. Safe
+// for a public GitHub Pages site because it never leaves your own browser
+// except in direct calls to gis-api.aiesec.org.
+const EXPA_TOKEN_KEY = "haki_expa_token";
+function getExpaToken(){ try{ return localStorage.getItem(EXPA_TOKEN_KEY) || ""; }catch(e){ return ""; } }
+function setExpaToken(t){ try{ if(t) localStorage.setItem(EXPA_TOKEN_KEY, t); else localStorage.removeItem(EXPA_TOKEN_KEY); }catch(e){} }
+
 const EXPA_CONFIG = {
-  enabled: false,                              // flip to true once confirmed working
-  endpoint: "https://gis-api.aiesec.org/graphql", // CONFIRM this is the right host/path for your account
-  token: "",                                    // do NOT commit a real token here — see note above
-  // CONFIRM this query shape against EXPA's actual schema before relying on it
-  query: `query NationalPerformance {
-    # placeholder — replace with the real EXPA query for your MC's
-    # exchange realizations, sign-ups, approved applicants, etc.
-    programmes { id name }
-  }`
+  base: "https://gis-api.aiesec.org/v2", // confirmed: REST JSON under /v2/, auth via an
+                                          // access_token query param (not GraphQL/Bearer —
+                                          // an earlier version of this file guessed wrong)
+  // The endpoint for national SU/APD/exchange-realization stats ("Performance
+  // Analytics" in EXPA) is NOT yet confirmed. Capture it from EXPA's own
+  // Network tab (Performance Analytics page → DevTools → Network → Fetch/XHR)
+  // and set it here once known, e.g. "/applications.json?..." — then
+  // mapExpaResponse() below needs wiring to match its real shape.
+  statsPath: null
 };
 
+async function expaGet(path, token){
+  const sep = path.includes("?") ? "&" : "?";
+  const url = EXPA_CONFIG.base + path + sep + "access_token=" + encodeURIComponent(token);
+  const res = await fetch(url, { headers: { "Accept": "application/json" } });
+  let json = null;
+  try{ json = await res.json(); }catch(e){ /* non-JSON response */ }
+  return { ok: res.ok, status: res.status, json };
+}
+
+// Returns { live, status }. `live` is a DATA-shaped object once the stats
+// endpoint is wired, or null while still on sample numbers. `status` always
+// reports what actually happened, for the Settings page and the top badge.
 async function fetchExpaData(){
-  if(!EXPA_CONFIG.enabled || !EXPA_CONFIG.token) return null;
+  const token = getExpaToken();
+  const status = { tokenPresent: !!token, connected:false, personName:null, error:null };
+  if(!token) return { live:null, status };
   try{
-    const res = await fetch(EXPA_CONFIG.endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        // EXPA may expect "Authorization: Bearer <token>" or an "access_token" query
-        // param instead — confirm which, and adjust here.
-        "Authorization": "Bearer " + EXPA_CONFIG.token
-      },
-      body: JSON.stringify({ query: EXPA_CONFIG.query })
-    });
-    if(!res.ok) throw new Error("EXPA responded "+res.status);
-    const json = await res.json();
-    return mapExpaResponse(json);
+    const identity = await expaGet("/current_person.json", token);
+    if(identity.ok && identity.json){
+      status.connected = true;
+      const p = identity.json;
+      status.personName = (p.first_name || p.last_name)
+        ? [p.first_name, p.last_name].filter(Boolean).join(" ")
+        : (p.full_name || p.email || "EXPA account");
+    } else {
+      status.error = "Auth check failed (HTTP " + identity.status + "). The token may be invalid, expired, or not an access token (e.g. a Client Secret instead).";
+      return { live:null, status };
+    }
   }catch(e){
-    console.warn("EXPA fetch failed, staying on sample data:", e);
-    return null;
+    status.error = "Could not reach gis-api.aiesec.org from this browser (" + (e && e.message || e) + "). This likely means the API blocks direct browser calls from this site (CORS) — if so, the fix is a GitHub Actions job that fetches server-side and writes data.json.";
+    return { live:null, status };
+  }
+  if(!EXPA_CONFIG.statsPath){
+    status.error = "Connected to EXPA, but the Performance Analytics stats endpoint isn't confirmed yet — still showing sample numbers for the KPIs.";
+    return { live:null, status };
+  }
+  try{
+    const stats = await expaGet(EXPA_CONFIG.statsPath, token);
+    if(!stats.ok || !stats.json) throw new Error("stats endpoint returned HTTP " + stats.status);
+    const live = mapExpaResponse(stats.json);
+    if(!live) throw new Error("mapExpaResponse() hasn't been wired to this endpoint's real shape yet");
+    return { live, status };
+  }catch(e){
+    status.error = "Connected to EXPA, but the stats fetch failed: " + (e && e.message || e);
+    return { live:null, status };
   }
 }
 
-// Reshape EXPA's real response into this page's DATA shape. Stubbed until
-// the real query/response shape above is confirmed.
+// Reshape EXPA's real stats response into this page's DATA shape. Stubbed
+// until EXPA_CONFIG.statsPath and the real response shape are confirmed.
 function mapExpaResponse(expaJson){
   console.warn("mapExpaResponse() is a stub — wire real EXPA fields in here:", expaJson);
   return null;
@@ -523,16 +557,29 @@ function renderMembers(){
 }
 
 function renderSettings(el){
+  const token = getExpaToken();
+  const status = window.__expaStatus || { tokenPresent: !!token, connected:false, personName:null, error:null };
+  const statusLine = status.connected
+    ? `<b style="color:var(--status-good)">connected as ${esc(status.personName||"EXPA account")}</b>`
+    : status.tokenPresent
+      ? `<b style="color:var(--status-serious)">not connected</b>`
+      : `<b style="color:var(--status-warning)">no token saved</b>`;
   el.innerHTML = `
     <div class="page-head"><h1>⚙️ Settings</h1><p>Data sources, roster and scoring configuration.</p></div>
     <div class="grid grid-2">
       <div class="card">
         <h3>EXPA live data</h3>
         <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6;">
-          Status: <b style="color:var(--status-warning)">not connected yet</b>.<br>
-          Edit <code>EXPA_CONFIG</code> and <code>mapExpaResponse()</code> near the top of this file's script once you've confirmed the real EXPA endpoint, auth header and query shape — then set <code>enabled: true</code>.<br><br>
-          Do not commit a real token into this file if the repo is public. Prefer a GitHub Actions workflow that writes a <code>data.json</code> this page fetches instead.
+          Status: ${statusLine}${status.error ? `<br><span style="color:var(--text-faint);">${esc(status.error)}</span>` : ""}<br><br>
+          Paste your EXPA access token below. It is saved only in <b>this browser's local storage</b> — never committed to the repo, never sent anywhere except directly to <code>gis-api.aiesec.org</code> from this browser.
         </div>
+        <input id="expaTokenInput" type="password" placeholder="EXPA access token" value="${esc(token)}"
+          style="width:100%; box-sizing:border-box; padding:8px 10px; border-radius:6px; border:1px solid var(--hairline); background:var(--ink-navy-2); color:var(--text-primary); font-family:monospace; font-size:12px; margin:10px 0 8px;">
+        <div style="display:flex; gap:8px;">
+          <button id="expaSaveBtn" style="padding:7px 14px; border-radius:6px; border:none; cursor:pointer; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright)); color:var(--ink-navy-0); font-weight:700;">Save &amp; test</button>
+          <button id="expaClearBtn" style="padding:7px 14px; border-radius:6px; border:1px solid var(--hairline); background:transparent; color:var(--text-secondary); cursor:pointer;">Clear</button>
+        </div>
+        ${!EXPA_CONFIG.statsPath ? `<div style="margin-top:10px; font-size:11.5px; color:var(--text-faint);">Identity check only for now — the Performance Analytics stats endpoint isn't confirmed yet, so KPI numbers stay on sample data even once connected.</div>` : ""}
       </div>
       <div class="card">
         <h3>Team roster</h3>
@@ -542,6 +589,14 @@ function renderSettings(el){
         </div>
       </div>
     </div>`;
+  document.getElementById("expaSaveBtn").addEventListener("click", ()=>{
+    setExpaToken(document.getElementById("expaTokenInput").value.trim());
+    location.reload();
+  });
+  document.getElementById("expaClearBtn").addEventListener("click", ()=>{
+    setExpaToken("");
+    location.reload();
+  });
 }
 
 /* ---------- router ---------- */
@@ -571,16 +626,28 @@ function renderAll(){
 
 (async function init(){
   renderAll(); // paint immediately with sample data
-  const live = await fetchExpaData();
+  const { live, status } = await fetchExpaData();
+  window.__expaStatus = status;
+  const note = document.getElementById("dataNote");
   if(live){
     DATA = live;
-    const note = document.getElementById("dataNote");
     note.textContent = "✓ Live from EXPA";
     note.style.color = "var(--status-good)";
     note.style.background = "rgba(10,172,35,0.1)";
     note.style.borderColor = "rgba(10,172,35,0.3)";
     renderAll();
+  } else if(status.connected){
+    note.textContent = "◐ Connected as " + status.personName + " — stats not wired yet";
+    note.style.color = "var(--status-warning)";
+    note.style.background = "rgba(224,180,84,0.1)";
+    note.style.borderColor = "rgba(224,180,84,0.3)";
+  } else if(status.tokenPresent){
+    note.textContent = "⚠ EXPA connection failed — see Settings";
+    note.style.color = "var(--status-serious)";
+    note.style.background = "rgba(224,80,70,0.1)";
+    note.style.borderColor = "rgba(224,80,70,0.3)";
   }
+  renderSettings(document.getElementById("view-settings")); // reflect the status we just learned
 })();
 </script>
 </body>
