@@ -239,6 +239,7 @@
   .navitem:hover{background:rgba(255,255,255,0.06); transform:translateX(2px);}
   .navitem.active{background:linear-gradient(90deg,rgba(255,45,45,0.22),rgba(255,45,45,0.04)); border-color:rgba(255,45,45,0.45); color:#fff; box-shadow:inset 3px 0 0 var(--gold), 0 0 18px rgba(255,30,30,0.18);}
   .navitem.active svg{color:var(--gold);}
+  .nav-badge{margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--gold); color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 0 10px rgba(255,45,45,0.6);}
   .main{padding:24px 32px 60px;}
   .card{border-radius:var(--radius); border:1px solid var(--hairline); backdrop-filter:blur(10px); transition:transform .15s, border-color .15s;}
   .card:hover{border-color:rgba(255,60,60,0.32); box-shadow:0 0 28px rgba(255,30,30,0.08);}
@@ -385,6 +386,7 @@
         <span class="data-note" id="dataNote">Loading live data…</span>
       </div>
 
+      <div id="adminBanner"></div>
       <div class="card hero" id="heroCard"></div>
 
       <div class="grid grid-4" id="kpiGrid"></div>
@@ -643,8 +645,10 @@ const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE
 
 let CURRENT_SESSION = null;
 let CURRENT_MEMBER = null;      // row from public.members for the signed-in user
-let MEMBERS_CACHE = [];         // all members, for name lookups / assignment dropdowns
-const memberName = id => { const m = MEMBERS_CACHE.find(x=>x.id===id); return m ? (m.full_name || m.email) : "—"; };
+let MEMBERS_CACHE = [];         // APPROVED members only — the crew (board, dropdowns, game)
+let ALL_MEMBERS = [];           // every account incl. pending/rejected (the MCP's access panel)
+const memberName = id => { const m = ALL_MEMBERS.find(x=>x.id===id) || MEMBERS_CACHE.find(x=>x.id===id); return m ? (m.full_name || m.email) : "—"; };
+const isApproved = m => m && m.access_status === "approved";
 
 function showAuthGate(show){ document.getElementById("authGate").style.display = show ? "flex" : "none"; }
 
@@ -673,8 +677,27 @@ async function loadCurrentMember(userId){
 }
 
 async function loadAllMembers(){
-  const { data, error } = await sb.from("members").select("*").order("full_name");
-  MEMBERS_CACHE = data || [];
+  const { data } = await sb.from("members").select("*").order("full_name");
+  ALL_MEMBERS = data || [];
+  MEMBERS_CACHE = ALL_MEMBERS.filter(isApproved);
+}
+
+// Shown instead of the dashboard while an account waits for the MCP's approval.
+function showAccessGate(member){
+  const rejected = member.access_status === "rejected";
+  document.querySelector("#authGate .box").innerHTML = `
+    <img src="mc-logo.jpg" alt="MC HAKI" style="width:130px; height:130px; border-radius:50%; object-fit:cover; box-shadow:0 0 40px rgba(255,30,30,0.45); margin-bottom:14px;">
+    <div style="font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:800; margin-bottom:6px;">${rejected ? "Access not granted" : "Request sent ⏳"}</div>
+    <div class="sub" style="font-size:13px; color:var(--text-secondary); margin-top:0;">
+      ${rejected ? "This account doesn't have access to the HAKI dashboard. If that's a mistake, ask Rayen (MCP)." :
+        `Hi ${esc(firstName(member))}! Your request to join HAKI is waiting for <b>Rayen (MCP)</b> to accept it. Once he does, refresh this page and you're in.`}
+      <br><br><span style="color:var(--text-faint);">Signed in as ${esc(member.email)}</span>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:16px;">
+      ${rejected ? "" : `<button class="btn-gold" onclick="location.reload()">Check again</button>`}
+      <button class="btn-ghost" onclick="signOut()">Sign out</button>
+    </div>`;
+  showAuthGate(true);
 }
 
 async function initAuth(){
@@ -704,15 +727,26 @@ async function initAuth(){
     showAuthGate(true);
     return false;
   }
+  if(!isApproved(CURRENT_MEMBER)){ showAccessGate(CURRENT_MEMBER); return false; }
   await loadAllMembers();
   showAuthGate(false);
   document.getElementById("profileAvatar").textContent = initials(CURRENT_MEMBER.full_name || CURRENT_MEMBER.email);
   document.getElementById("profileName").textContent = CURRENT_MEMBER.full_name || CURRENT_MEMBER.email;
-  document.getElementById("profileRole").textContent = CURRENT_MEMBER.role === "mcp" ? "MCP · full access" : CURRENT_MEMBER.role === "corner_head" ? "Corner Head" : "Member";
+  document.getElementById("profileRole").textContent = CURRENT_MEMBER.role === "mcp" ? "MCP · full access" : CURRENT_MEMBER.role === "corner_head" ? ((({od:"OD",brand:"Brand",ops:"OPS"})[CURRENT_MEMBER.corner]||"")+" Corner Head").trim() : "Member";
   document.getElementById("signOutBtn").addEventListener("click", signOut);
   return true;
 }
 const isLead = () => CURRENT_MEMBER && (CURRENT_MEMBER.role === "mcp" || CURRENT_MEMBER.role === "corner_head");
+const isMcp = () => !!(CURRENT_MEMBER && CURRENT_MEMBER.role === "mcp");
+// Mirrors public.can_validate_for() in the database (which is what actually
+// enforces it): the MCP validates anything; a corner head validates their own
+// corner's work, never their own.
+function canValidateFor(corner, memberId){
+  if(!CURRENT_MEMBER) return false;
+  if(isMcp()) return true;
+  return CURRENT_MEMBER.role === "corner_head" && !!CURRENT_MEMBER.corner && CURRENT_MEMBER.corner === corner && CURRENT_MEMBER.id !== memberId;
+}
+function canValidateMember(memberId){ const m = ALL_MEMBERS.find(x=>x.id===memberId) || {}; return canValidateFor(m.corner, memberId); }
 
 /* ---------- Google Calendar sync ---------- */
 const GCAL_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
@@ -865,12 +899,16 @@ async function uploadReport(file, { ritual_occurrence_id, task_id }){
   return report;
 }
 async function validateOccurrence(occId){
-  await sb.from("ritual_occurrences").update({ status:"done" }).eq("id", occId);
+  const { error } = await sb.from("ritual_occurrences").update({ status:"done" }).eq("id", occId);
+  if(error){ toast("Couldn't validate: " + error.message); return; }
+  toast("Ritual validated ✅");
   const { data: rep } = await sb.from("ritual_occurrences").select("report_id").eq("id", occId).maybeSingle();
   if(rep && rep.report_id) await sb.from("reports").update({ validated_by: CURRENT_MEMBER.id, validated_at: new Date().toISOString() }).eq("id", rep.report_id);
 }
 async function validateTask(taskId){
-  await sb.from("tasks").update({ status:"completed" }).eq("id", taskId);
+  const { error } = await sb.from("tasks").update({ status:"completed" }).eq("id", taskId);
+  if(error){ toast("Couldn't validate: " + error.message); return; }
+  confetti(); toast("Validated ✅  +" + fmtB(BOUNTY_PER_TASK) + " to their bounty");
   const { data: t } = await sb.from("tasks").select("report_id").eq("id", taskId).maybeSingle();
   if(t && t.report_id) await sb.from("reports").update({ validated_by: CURRENT_MEMBER.id, validated_at: new Date().toISOString() }).eq("id", t.report_id);
 }
@@ -919,6 +957,8 @@ const localKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0
 const todayKey = () => localKey(new Date());
 const fmtB = n => "฿ " + Number(n||0).toLocaleString("en-US");
 const roleLabel = r => r==="mcp" ? "MCP" : r==="corner_head" ? "Corner Head" : "Member";
+const CORNER_HEAD_HINTS = [[/oualid|mejdoubi/i,"od"],[/wadie|gharbi/i,"ops"],[/othman|elafia/i,"brand"]]; // agreed corner heads: OD Oualid Mejdoubi · OPS Wadie Gharbi · Brand Othman Elafia
+const cornerHeadHint = m => { const n = (m.full_name||"")+" "+(m.email||""); const h = CORNER_HEAD_HINTS.find(([re])=>re.test(n)); return h ? h[1] : null; };
 const firstName = m => { const n = (m && (m.full_name||m.email)) || ""; const w = n.split(/[ @.]/)[0]; return w ? w[0].toUpperCase()+w.slice(1).toLowerCase() : "pirate"; };
 
 let GAME = null;
@@ -929,12 +969,13 @@ function computeGame(tasks, members, pipeline){
   const isDone = t => t.status === "completed";
   const counts = t => isDone(t) || (t.due_date && t.due_date <= today); // future tasks don't count against you
   const stats = list => {
-    const done = list.filter(isDone).length;
+    const done = list.filter(isDone).length;            // validated only
+    const pending = list.filter(t=>t.status==="pending_validation").length;
     const due = list.filter(counts).length;
-    const overdue = list.filter(t=>!isDone(t) && t.due_date && t.due_date < today).length;
-    const open = list.filter(t=>!isDone(t)).length;
+    const overdue = list.filter(t=>!isDone(t) && t.status!=="pending_validation" && t.due_date && t.due_date < today).length;
+    const open = list.filter(t=>!isDone(t) && t.status!=="pending_validation").length;
     const rate = due ? Math.round(100*done/due) : null;
-    return { done, due, overdue, open, total:list.length, rate };
+    return { done, pending, due, overdue, open, total:list.length, rate };
   };
   const streakOf = list => {
     const days = new Set(list.filter(isDone).map(t=> t.completed_at ? localKey(new Date(t.completed_at)) : t.due_date).filter(Boolean));
@@ -969,14 +1010,32 @@ async function loadGame(){
     sb.from("tasks").select("*"), sb.from("members").select("*").order("full_name"), sb.from("brand_partners_pipeline").select("*")
   ]);
   TASKS_CACHE = tasks || [];
-  if(members) MEMBERS_CACHE = members;
+  if(members){ ALL_MEMBERS = members; MEMBERS_CACHE = members.filter(isApproved); }
   GAME = computeGame(TASKS_CACHE, MEMBERS_CACHE, pipeline || []);
   // Business partners & partnership revenue now come straight from the Brand Corner pipeline.
   DATA.national.partners.current = GAME.partnersSigned; DATA.national.partners.live = true; DATA.national.partners.source = "Brand Corner";
   DATA.national.revenue.current = GAME.collected; DATA.national.revenue.live = true; DATA.national.revenue.source = "Brand Corner";
   return GAME;
 }
-function renderOverviewParts(){ renderHero(); renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderMostWanted(); renderCrewBar(); }
+function renderOverviewParts(){ renderAdminBanner(); renderHero(); renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderMostWanted(); renderCrewBar(); renderNavBadges(); }
+// Things only a validator / the MCP needs to act on.
+function validationQueue(){
+  return TASKS_CACHE.filter(t=>t.status==="pending_validation" && canValidateFor(t.corner, t.assigned_to));
+}
+function renderNavBadges(){
+  const badge = (route, n) => { const li = document.querySelector(`.navitem[data-route="${route}"]`); if(!li) return; let b = li.querySelector(".nav-badge"); if(!n){ if(b) b.remove(); return; } if(!b){ b = document.createElement("span"); b.className="nav-badge"; li.appendChild(b); } b.textContent = n; };
+  badge("calendar", validationQueue().length);
+  badge("settings", isMcp() ? ALL_MEMBERS.filter(m=>m.access_status==="pending").length : 0);
+}
+function renderAdminBanner(){
+  const el = document.getElementById("adminBanner"); if(!el) return;
+  const joins = isMcp() ? ALL_MEMBERS.filter(m=>m.access_status==="pending").length : 0;
+  const toValidate = validationQueue().length;
+  const parts = [];
+  if(joins) parts.push(`<b>${joins}</b> join request${joins===1?"":"s"} waiting <a class="btn-gold" style="padding:6px 14px; margin-left:6px;" href="#settings">Review</a>`);
+  if(toValidate) parts.push(`<b>${toValidate}</b> task${toValidate===1?"":"s"} to validate <a class="btn-gold" style="padding:6px 14px; margin-left:6px;" href="#calendar">Validate</a>`);
+  el.innerHTML = parts.length ? `<div class="coming-banner" style="justify-content:space-between; flex-wrap:wrap; gap:12px; color:var(--parchment); border-color:rgba(255,45,45,0.45); background:rgba(255,45,45,0.1);">${parts.map(p=>`<span style="display:inline-flex; align-items:center; gap:6px;">🔔 ${p}</span>`).join("")}</div>` : "";
+}
 async function refreshGame(){ await loadGame(); renderOverviewParts(); renderMembers(); }
 
 /* ---------- toast + confetti ---------- */
@@ -996,7 +1055,7 @@ function confetti(){
 /* ---------- render: overview ---------- */
 function renderHero(){
   const el = document.getElementById("heroCard"); if(!el || !GAME) return;
-  const me = GAME.me || { bounty:0, title:rankTitle(0), streak:0, todayDone:0, todayTotal:0, rank:"—" };
+  const me = GAME.me || { bounty:0, title:rankTitle(0), streak:0, todayDone:0, todayTotal:0, rank:"—", pending:0 };
   el.innerHTML = `
     <div>
       <div class="hero-kicker">Yo ${esc(firstName(CURRENT_MEMBER))} 👋 ready to lock in?</div>
@@ -1005,7 +1064,7 @@ function renderHero(){
         <span class="chip">🏅 ${esc(me.title)}</span>
         <span class="chip">#${me.rank} on the wanted board</span>
         <span class="chip">🔥 ${me.streak}-day streak</span>
-        <span class="chip">✅ ${me.todayDone}/${me.todayTotal} done today</span>
+        <span class="chip">✅ ${me.todayDone}/${me.todayTotal} validated today</span>${me.pending?`<span class="chip">⏳ ${me.pending} awaiting validation</span>`:""}
       </div>
     </div>
     <a class="btn-gold" href="#calendar">${me.todayTotal ? "Finish today's tasks →" : "Add today's tasks →"}</a>`;
@@ -1044,9 +1103,9 @@ function renderCornerLeaderboard(){
 function renderTeamStats(){
   if(!GAME) return;
   const t = GAME.team;
-  const stats = [["Execution rate", t.rate===null?"—":t.rate+"%"], ["Completed", fmt(t.done)], ["Open", fmt(t.open-t.overdue)], ["Overdue", fmt(t.overdue)]];
+  const stats = [["Execution rate", t.rate===null?"—":t.rate+"%"], ["Validated", fmt(t.done)], ["Awaiting validation", fmt(t.pending)], ["Overdue", fmt(t.overdue)]];
   document.getElementById("teamStats").innerHTML = stats.map(([lbl,num],i)=>`<div class="stat-mini"><div class="num tabular" style="${i===3&&t.overdue?'color:var(--status-critical)':''}">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("")
-    + `<div style="grid-column:1/-1; font-size:10.5px; color:var(--text-faint);">Execution = tasks done ÷ tasks due so far (future tasks don't count).</div>`;
+    + `<div style="grid-column:1/-1; font-size:10.5px; color:var(--text-faint);">Execution = validated tasks ÷ tasks due so far (future tasks don't count).</div>`;
 }
 
 function renderMostWanted(){
@@ -1409,6 +1468,7 @@ async function renderOPS(){
    quick report (text and/or a file), done — your bounty updates instantly.
    The month view shows any crew member's tasks; rituals live in a fold. */
 const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null, reportFor:null };
+let CAL_TASKS = [];
 function calKey(y,m,d){ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
 async function addMyTask(){
@@ -1429,12 +1489,21 @@ async function completeMyTask(id){
   const file = fileEl && fileEl.files && fileEl.files[0];
   let report_id = null;
   if(file){ const rep = await uploadReport(file, {}); if(!rep) return; report_id = rep.id; }
-  const patch = { status:"completed", completed_at:new Date().toISOString(), report_note: note.trim() || null };
+  const task = (CAL_TASKS.find(t=>t.id===id)) || {};
+  const selfValidates = canValidateFor(task.corner, task.assigned_to); // only the MCP, for their own tasks
+  const patch = { status: selfValidates ? "completed" : "pending_validation", completed_at:new Date().toISOString(), report_note: note.trim() || null };
   if(report_id) patch.report_id = report_id;
   const { error } = await sb.from("tasks").update(patch).eq("id", id);
   if(error){ toast("Couldn't save: " + error.message); return; }
   CAL_STATE.reportFor = null;
-  confetti(); toast("Task done ✅  +" + fmtB(BOUNTY_PER_TASK) + " bounty");
+  if(selfValidates){ confetti(); toast("Task done ✅  +" + fmtB(BOUNTY_PER_TASK) + " bounty"); }
+  else toast("Sent for validation ⏳ — your bounty grows once it's validated");
+  await refreshGame(); renderCalendar();
+}
+async function sendBackTask(id){
+  const { error } = await sb.from("tasks").update({ status:"todo", completed_at:null }).eq("id", id);
+  if(error){ toast("Couldn't send back: " + error.message); return; }
+  toast("Sent back to the owner ↩️");
   await refreshGame(); renderCalendar();
 }
 async function reopenMyTask(id){
@@ -1466,6 +1535,7 @@ async function renderCalendar(){
     sb.from("tasks").select("*").order("created_at"), dbFetchRituals(), sb.from("reports").select("id,file_name,file_path")
   ]);
   const tasks = tasksData || [];
+  CAL_TASKS = tasks;
   const reportById = Object.fromEntries((reportsData||[]).map(r=>[r.id,r]));
   const occs = await dbFetchOccurrences(rituals.map(r=>r.id));
   const today = todayKey();
@@ -1485,25 +1555,31 @@ async function renderCalendar(){
   const fileLink = r => r ? `<a href="#" onclick="openReportFile('${esc(r.file_path)}'); return false;" style="color:var(--gold-bright); font-weight:700;">📎 ${esc(r.file_name)}</a>` : "";
   const taskItem = t => {
     const done = t.status==="completed";
-    const late = !done && t.due_date && t.due_date < today;
+    const pending = t.status==="pending_validation";
+    const late = !done && !pending && t.due_date && t.due_date < today;
     const reporting = CAL_STATE.reportFor===t.id;
-    const tickBtn = viewingMe
-      ? `<button class="tick ${done?"on":""}" title="${done?"Undo":"Mark done"}" onclick="${done?`reopenMyTask('${t.id}')`:`CAL_STATE.reportFor='${t.id}'; renderCalendar();`}">${done?"✓":""}</button>`
-      : `<span class="tick ${done?"on":""}" style="cursor:default;">${done?"✓":""}</span>`;
+    const validator = canValidateFor(t.corner, t.assigned_to);
+    let tickBtn;
+    if(done) tickBtn = validator ? `<button class="tick on" title="Reopen" onclick="reopenMyTask('${t.id}')">✓</button>` : `<span class="tick on" style="cursor:default;" title="Validated">✓</span>`;
+    else if(pending) tickBtn = viewingMe ? `<button class="tick" style="border-color:var(--status-warning); color:var(--status-warning);" title="Undo — take it back" onclick="reopenMyTask('${t.id}')">⏳</button>` : `<span class="tick" style="cursor:default; border-color:var(--status-warning); color:var(--status-warning);">⏳</span>`;
+    else tickBtn = viewingMe ? `<button class="tick" title="Mark done" onclick="CAL_STATE.reportFor='${t.id}'; renderCalendar();"></button>` : `<span class="tick" style="cursor:default;"></span>`;
     return `<div class="task-item ${done?"done":""}">
       <div class="task-row">
         ${tickBtn}
         <div class="task-title">${esc(t.title)}</div>
         <span class="corner-tag tag-${t.corner||"ops"}">${esc((t.corner||"ops").toUpperCase())}</span>
         ${late?`<span class="tag-pill" style="background:rgba(255,77,109,0.18); color:var(--status-critical);">late</span>`:""}
+        ${pending?`<span class="tag-pill" style="background:rgba(255,176,32,0.16); color:var(--status-warning);">awaiting validation</span>`:""}
+        ${done?`<span class="tag-pill" style="background:rgba(46,230,166,0.15); color:var(--status-good);">validated</span>`:""}
         ${viewingMe && !done && !t.assigned_by ? `<button class="task-x" title="Delete" onclick="deleteMyTask('${t.id}')">×</button>` : ""}
       </div>
-      ${done && (t.report_note || t.report_id) ? `<div class="task-report">${t.report_note?esc(t.report_note):""}${t.report_note&&t.report_id?"<br>":""}${fileLink(reportById[t.report_id])}</div>` : ""}
+      ${pending && validator ? `<div class="report-actions" style="margin-top:8px;"><button class="btn-gold" onclick="validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)">Validate ✓</button><button class="btn-ghost" onclick="sendBackTask('${t.id}')">Send back</button></div>` : ""}
+      ${(done || pending) && (t.report_note || t.report_id) ? `<div class="task-report">${t.report_note?esc(t.report_note):""}${t.report_note&&t.report_id?"<br>":""}${fileLink(reportById[t.report_id])}</div>` : ""}
       ${reporting ? `<div class="report-box">
         <textarea id="reportNote-${t.id}" placeholder="Quick report: what got done? (optional but your corner head will love you)"></textarea>
         <div class="report-actions">
           <label class="file-pick">📎 Attach a file<input type="file" id="reportFile-${t.id}" style="display:none;" onchange="this.parentElement.firstChild.textContent='📎 '+(this.files[0]?this.files[0].name:'Attach a file')"></label>
-          <button class="btn-gold" onclick="completeMyTask('${t.id}')">Done ✓</button>
+          <button class="btn-gold" onclick="completeMyTask('${t.id}')">${validator ? "Done ✓" : "Submit for validation"}</button>
           <button class="btn-ghost" onclick="CAL_STATE.reportFor=null; renderCalendar();">Cancel</button>
         </div>
       </div>` : ""}
@@ -1565,12 +1641,30 @@ async function renderCalendar(){
     return `<div class="occ-row"><div style="flex:1;"><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style="color:var(--status-good);">synced to Google Calendar</span>':''}</div></div>
       ${mine ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Google Calendar</button>` : ""}
       <label class="btn-ghost" style="cursor:pointer;">Log it + report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); toast('Ritual logged ✅'); renderCalendar(); })(event)"></label>
-      ${pending.length && isLead() ? pending.map(o=>`<button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</button>`).join("") : ""}
+      ${pending.length && canValidateMember(r.owner_id) ? pending.map(o=>`<button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</button>`).join("") : ""}
     </div>`;
   }).join("") || `<div style="font-size:12px; color:var(--text-faint);">No rituals yet.</div>`;
 
+  // ---- validation queue (MCP + corner heads) ----
+  const queueTasks = tasks.filter(t=>t.status==="pending_validation" && canValidateFor(t.corner, t.assigned_to));
+  const queueOccs = occs.filter(o=>o.status==="pending_validation").filter(o=>{ const r = rituals.find(x=>x.id===o.ritual_id); return r && canValidateMember(r.owner_id); });
+  const queueHtml = (queueTasks.length || queueOccs.length) ? `<div class="card" style="margin-bottom:14px; border-color:rgba(255,176,32,0.45);">
+      <h3>⚖️ Waiting for your validation (${queueTasks.length + queueOccs.length})</h3>
+      ${queueTasks.map(t=>{ const who = ALL_MEMBERS.find(x=>x.id===t.assigned_to)||{}; return `<div class="log-row">
+        <div class="avatar">${esc(initials(who.full_name||who.email||"?"))}</div>
+        <div style="flex:1; min-width:0;"><div style="font-size:12.5px;"><b>${esc(who.full_name||who.email||"—")}</b> · <b style="color:var(--gold-bright);">${esc(t.title)}</b> <span class="corner-tag tag-${t.corner||"ops"}">${esc((t.corner||"ops").toUpperCase())}</span> <span style="color:var(--text-faint); font-size:11px;">${esc(t.due_date||"")}</span></div>
+          ${t.report_note?`<div style="font-size:12px; color:var(--text-secondary); margin-top:3px; white-space:pre-wrap;">${esc(t.report_note)}</div>`:`<div style="font-size:11.5px; color:var(--text-faint); margin-top:3px;">No written report</div>`}
+          ${t.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[t.report_id])}</div>`:""}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-gold" onclick="validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)">Validate ✓</button><button class="btn-ghost" onclick="sendBackTask('${t.id}')">Send back</button></div>
+      </div>`; }).join("")}
+      ${queueOccs.map(o=>{ const r = rituals.find(x=>x.id===o.ritual_id)||{}; return `<div class="log-row"><div style="font-size:16px;">🗓</div>
+        <div style="flex:1;"><div style="font-size:12.5px;"><b>${esc(memberName(r.owner_id))}</b> · ritual <b style="color:var(--gold-bright);">${esc(r.title||"")}</b> <span style="color:var(--text-faint); font-size:11px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span></div>${o.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[o.report_id])}</div>`:""}</div>
+        <button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ✓</button></div>`; }).join("")}
+    </div>` : "";
+
   const googleConnected = !!sessionStorage.getItem("google_provider_token");
-  el.innerHTML = pageHead("calendar") + `
+  el.innerHTML = pageHead("calendar") + queueHtml + `
     <div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; margin-bottom:14px;" id="calTop">
       <div class="card">${dayPanel}</div>
       <div class="card">
@@ -1647,7 +1741,7 @@ function renderMembers(){
   const tilts = ["-1.6deg","1.2deg","-0.8deg","1.8deg","-1.2deg","0.6deg"];
   const posters = GAME.members.map((m,i)=>{
     const isMe = CURRENT_MEMBER && m.id===CURRENT_MEMBER.id;
-    const canEdit = isMe || isLead();
+    const canEdit = isMcp() || (isMe && m.role !== "corner_head"); // corner heads' corners are set by the MCP
     const color = m.corner ? CORNER_COLOR[m.corner] : "#8a6a2c";
     const cornerCtl = canEdit
       ? `<select onchange="setMemberCorner('${m.id}', this.value)"><option value="">Pick a corner…</option>${CORNERS.map(([k,l])=>`<option value="${k}" ${m.corner===k?"selected":""}>${l} Corner</option>`).join("")}</select>`
@@ -1660,8 +1754,8 @@ function renderMembers(){
       <div class="w-doa">DONE OR ALIVE</div>
       <div class="w-name">${esc(m.full_name||m.email)}</div>
       <div class="w-bounty tabular">${fmtB(m.bounty)}</div>
-      <div class="w-meta">${esc(m.title)} · ${esc(roleLabel(m.role))}${m.streak?` · 🔥 ${m.streak}d`:""}</div>
-      <div class="w-stats"><span>✅ ${m.done} done</span><span>⚡ ${m.rate===null?"—":m.rate+"%"}</span><span>📋 ${m.open} open</span>${m.overdue?`<span style="color:#a3122f;">⏰ ${m.overdue} late</span>`:""}</div>
+      <div class="w-meta">${esc(m.title)} · ${m.role==="corner_head" && m.corner ? esc(CORNERS.find(c=>c[0]===m.corner)[1]+" Head") : esc(roleLabel(m.role))}${m.streak?` · 🔥 ${m.streak}d`:""}</div>
+      <div class="w-stats"><span>✅ ${m.done} done</span><span>⚡ ${m.rate===null?"—":m.rate+"%"}</span><span>📋 ${m.open} open</span>${m.pending?`<span>⏳ ${m.pending}</span>`:""}${m.overdue?`<span style="color:#a3122f;">⏰ ${m.overdue} late</span>`:""}</div>
       <div class="w-corner">${cornerCtl}</div>
     </div>`;
   }).join("");
@@ -1679,6 +1773,52 @@ function renderMembers(){
     </div>`;
 }
 
+async function saveAccess(id, status){
+  const roleEl = document.getElementById("acc-role-"+id), cornerEl = document.getElementById("acc-corner-"+id);
+  const patch = { access_status: status };
+  if(roleEl) patch.role = roleEl.value;
+  if(cornerEl) patch.corner = cornerEl.value || null;
+  if(patch.role === "corner_head" && !patch.corner){ toast("Pick which corner they head first"); return; }
+  if(status !== "approved" && id === CURRENT_MEMBER.id){ toast("You can't remove your own access"); return; }
+  const { error } = await sb.from("members").update(patch).eq("id", id);
+  if(error){ toast("Couldn't save: " + error.message); return; }
+  toast(status==="approved" ? "Welcome aboard ⚓ access granted" : status==="rejected" ? "Access removed" : "Saved");
+  await refreshGame(); renderSettings(document.getElementById("view-settings")); renderCalendar();
+}
+function accessPanel(){
+  if(!isMcp()) return "";
+  const row = (m, actions) => {
+    const hint = cornerHeadHint(m);
+    const role = m.access_status==="approved" ? m.role : (m.role==="mcp" ? "mcp" : hint ? "corner_head" : (m.role||"member"));
+    const corner = m.corner || hint || "";
+    const self = m.id===CURRENT_MEMBER.id;
+    return `<div class="occ-row" style="gap:8px;">
+      <div class="avatar" style="width:30px; height:30px; font-size:11px;">${esc(initials(m.full_name||m.email))}</div>
+      <div style="flex:1; min-width:150px;"><b>${esc(m.full_name||m.email)}</b><div style="font-size:11px; color:var(--text-faint);">${esc(m.email)}${hint && m.access_status!=="approved" ? ` · suggested: ${CORNERS.find(c=>c[0]===hint)[1]} Corner Head` : ""}</div></div>
+      ${self ? `<span class="tag-pill" style="background:rgba(255,45,45,0.15); color:var(--gold-bright);">MCP · you</span>` : `
+      <select class="field" id="acc-role-${m.id}" style="padding:6px 10px; font-size:12px;">
+        ${[["member","Member"],["corner_head","Corner Head"],["mcp","MCP (full access)"]].map(([v,l])=>`<option value="${v}" ${role===v?"selected":""}>${l}</option>`).join("")}
+      </select>
+      <select class="field" id="acc-corner-${m.id}" style="padding:6px 10px; font-size:12px;">
+        <option value="">No corner</option>${CORNERS.map(([k,l])=>`<option value="${k}" ${corner===k?"selected":""}>${l}</option>`).join("")}
+      </select>`}
+      ${self ? "" : actions}
+    </div>`;
+  };
+  const pending = ALL_MEMBERS.filter(m=>m.access_status==="pending");
+  const approved = ALL_MEMBERS.filter(m=>m.access_status==="approved");
+  const rejected = ALL_MEMBERS.filter(m=>m.access_status==="rejected");
+  return `<div class="card" style="margin-bottom:14px; border-color:rgba(255,45,45,0.4);">
+    <h3>🛂 Crew access — only you (MCP) can see this</h3>
+    <div style="font-size:12px; color:var(--text-secondary); margin-bottom:10px;">Anyone who signs in with an @aiesec.net account lands here first and can't see anything until you accept them. Corner Heads validate their corner's tasks; you validate everything.</div>
+    <div class="section-sub">Join requests (${pending.length})</div>
+    ${pending.map(m=>row(m, `<button class="btn-gold" onclick="saveAccess('${m.id}','approved')">Accept</button><button class="btn-ghost" onclick="saveAccess('${m.id}','rejected')">Decline</button>`)).join("") || `<div style="font-size:12px; color:var(--text-faint); padding:4px 0 10px;">No one waiting.</div>`}
+    <div class="section-sub" style="margin-top:14px;">Crew (${approved.length})</div>
+    ${approved.map(m=>row(m, `<button class="btn-ghost" onclick="saveAccess('${m.id}','approved')">Save</button><button class="btn-ghost" onclick="if(confirm('Remove access for this person?')) saveAccess('${m.id}','rejected')">Remove</button>`)).join("")}
+    ${rejected.length ? `<details style="margin-top:12px;"><summary style="cursor:pointer; font-size:12px; color:var(--text-faint);">No access (${rejected.length})</summary>${rejected.map(m=>row(m, `<button class="btn-ghost" onclick="saveAccess('${m.id}','approved')">Give access</button>`)).join("")}</details>` : ""}
+  </div>`;
+}
+
 function renderSettings(el){
   const token = getExpaToken();
   const status = window.__expaStatus || { tokenPresent: !!token, connected:false, personName:null, error:null };
@@ -1688,7 +1828,8 @@ function renderSettings(el){
       ? `<b style="color:var(--status-serious)">not connected</b>`
       : `<b style="color:var(--status-warning)">no token saved</b>`;
   el.innerHTML = `
-    <div class="page-head"><h1>⚙️ Settings</h1><p>Data sources, roster and scoring configuration.</p></div>
+    <div class="page-head"><h1>⚙️ Settings</h1><p>Crew access, data sources and scoring.</p></div>
+    ${accessPanel()}
     <div class="grid grid-2">
       <div class="card">
         <h3>EXPA live data</h3>
