@@ -6,31 +6,36 @@
 <title>HAKI — The Grand Line | MC Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rye&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     color-scheme: dark;
-    /* Gen Z skin — variable names kept so every existing component re-skins */
-    --ink-navy-0:#0b0918; --ink-navy-1:#13102b; --ink-navy-2:#1c1840; --ink-navy-3:#2b2560;
-    --parchment:#f7f5ff; --parchment-dim:#d9d4f5;
-    --gold:#ffd23f; --gold-bright:#ffe066; --gold-dim:#ff8a3d;
-    --accent-pink:#ff5d8f; --accent-lime:#b8f25c; --accent-cyan:#4de1ff;
-    --series-od:#2ee6a6; --series-brand:#ff5d8f; --series-ops:#4d9fff;
-    --status-good:#2ee6a6; --status-warning:#ffd23f; --status-serious:#ff9a5c; --status-critical:#ff4d6d;
-    --text-primary:#f7f5ff; --text-secondary:#bdb7e0; --text-faint:#7f79ab;
-    --surface-card: rgba(30,25,68,0.62); --surface-card-hi: rgba(43,37,96,0.88);
-    --hairline: rgba(255,255,255,0.09);
+    /* Palette taken from the MC HAKI logo: carved black stone + crimson glow.
+       Variable names kept so every existing component re-skins. */
+    --ink-navy-0:#070505; --ink-navy-1:#100b0b; --ink-navy-2:#1a1212; --ink-navy-3:#2c1818;
+    --parchment:#f6f1f1; --parchment-dim:#dccaca;
+    --gold:#ff2d2d; --gold-bright:#ff5a52; --gold-dim:#a10d14;   /* primary accent = haki red */
+    --accent-pink:#ff2d2d; --accent-lime:#b8f25c; --accent-cyan:#4de1ff;
+    --series-od:#2ee6a6; --series-brand:#ffb020; --series-ops:#4d9fff;
+    --status-good:#2ee6a6; --status-warning:#ffb020; --status-serious:#ff8a4c; --status-critical:#ff3b5c;
+    --text-primary:#f6f1f1; --text-secondary:#c8b6b6; --text-faint:#8b7474;
+    --surface-card: rgba(24,16,16,0.72); --surface-card-hi: rgba(40,24,24,0.92);
+    --hairline: rgba(255,60,60,0.14);
+    --glow: 0 0 24px rgba(255,45,45,0.35);
     --radius: 20px;
     font-size:16px;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--ink-navy-0);color:var(--text-primary);font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
   body{
+    background-color:var(--ink-navy-0);
     background-image:
-      radial-gradient(ellipse 700px 500px at 8% -5%, rgba(124,77,255,0.35), transparent 60%),
-      radial-gradient(ellipse 600px 480px at 105% 5%, rgba(255,93,143,0.18), transparent 60%),
-      radial-gradient(ellipse 800px 600px at 60% 120%, rgba(77,225,255,0.10), transparent 60%);
+      radial-gradient(ellipse 620px 520px at -6% 108%, rgba(170,10,20,0.45), transparent 65%),
+      radial-gradient(ellipse 560px 460px at 108% -8%, rgba(170,10,20,0.32), transparent 62%),
+      radial-gradient(ellipse 900px 700px at 55% 40%, rgba(60,20,20,0.35), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-attachment:fixed;
     min-height:100vh;
   }
@@ -80,8 +85,8 @@
 
   /* ---- auth gate ---- */
   #authGate{position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
-    background:radial-gradient(ellipse 900px 600px at 50% 0%, rgba(27,66,104,0.75), var(--ink-navy-0) 70%);}
-  #authGate .box{max-width:380px; width:92%; text-align:center; background:var(--surface-card-hi); border:1px solid var(--hairline); border-radius:16px; padding:36px 30px;}
+    background:radial-gradient(ellipse 800px 600px at 50% 30%, rgba(120,8,14,0.55), var(--ink-navy-0) 70%);}
+  #authGate .box{max-width:380px; width:92%; text-align:center; background:rgba(16,10,10,0.92); box-shadow:0 0 60px rgba(255,30,30,0.18); border:1px solid var(--hairline); border-radius:16px; padding:36px 30px;}
   #authGate .wordmark{font-size:24px; font-weight:700; color:var(--gold-bright); margin-bottom:4px;}
   #authGate .tagline{font-size:11.5px; color:var(--text-faint); font-style:italic; margin-bottom:22px;}
   #authGate button.google-btn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:11px 16px; border-radius:8px; border:1px solid var(--hairline); background:var(--parchment); color:#1b1b1b; font-weight:700; font-size:13.5px; cursor:pointer;}
@@ -130,7 +135,7 @@
   .kpi-pct{font-size:13px; font-weight:700;}
   .corner-tag{font-size:9.5px; text-transform:uppercase; letter-spacing:0.06em; padding:2px 7px; border-radius:999px; font-weight:700;}
   .tag-od{background:rgba(0,184,148,0.15); color:var(--series-od);}
-  .tag-brand{background:rgba(244,114,48,0.15); color:var(--series-brand);}
+  .tag-brand{background:rgba(255,176,32,0.15); color:var(--series-brand);}
   .tag-ops{background:rgba(37,125,224,0.18); color:#6fa6ef;}
 
   .leaderboard-row{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,0.05);}
@@ -223,41 +228,45 @@
   @media (max-width:800px){.cal-cell{min-height:44px;} .cal-chip{display:none;} .cal-daynum{font-size:11px;}}
 
   /* ================= Gen Z skin ================= */
-  .sidebar{background:rgba(13,11,30,0.78); backdrop-filter:blur(14px); border-right:1px solid var(--hairline);}
+  .sidebar{background:rgba(10,6,6,0.82); backdrop-filter:blur(14px); border-right:1px solid var(--hairline);}
   .brand{border-bottom:none; padding-bottom:20px;}
-  .logo-slot{width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--gold-dim),var(--gold)); flex:none; overflow:hidden; box-shadow:0 6px 20px rgba(255,138,61,0.35);}
-  .logo-slot img{width:100%; height:100%; object-fit:contain;}
-  .brand .wordmark{font-family:'Bricolage Grotesque',sans-serif; font-size:24px; font-weight:800; color:var(--parchment); letter-spacing:-0.02em;}
+  .logo-slot{width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#000; flex:none; overflow:hidden; box-shadow:0 0 0 1px rgba(255,45,45,0.45), 0 0 22px rgba(255,30,30,0.45);}
+  .logo-slot img{width:100%; height:100%; object-fit:cover; transform:scale(1.35);}
+  .brand .wordmark{font-family:'Cinzel',serif; font-size:25px; font-weight:900; letter-spacing:0.08em; color:#ff3a33; text-shadow:0 0 14px rgba(255,30,30,0.55);}
+  .brand .kanji{font-size:13px; color:rgba(255,80,70,0.75); margin-left:6px; letter-spacing:0.1em; text-shadow:none;}
   .brand .tagline{font-style:normal; font-size:10.5px; color:var(--text-faint);}
   .navitem{border-radius:14px; padding:10px 12px; font-weight:600; transition:background .15s, transform .15s;}
   .navitem:hover{background:rgba(255,255,255,0.06); transform:translateX(2px);}
-  .navitem.active{background:linear-gradient(90deg,rgba(255,138,61,0.22),rgba(255,210,63,0.12)); border-color:rgba(255,210,63,0.35); color:var(--gold-bright);}
+  .navitem.active{background:linear-gradient(90deg,rgba(255,45,45,0.22),rgba(255,45,45,0.04)); border-color:rgba(255,45,45,0.45); color:#fff; box-shadow:inset 3px 0 0 var(--gold), 0 0 18px rgba(255,30,30,0.18);}
+  .navitem.active svg{color:var(--gold);}
   .main{padding:24px 32px 60px;}
   .card{border-radius:var(--radius); border:1px solid var(--hairline); backdrop-filter:blur(10px); transition:transform .15s, border-color .15s;}
-  .card:hover{border-color:rgba(255,255,255,0.16);}
-  .card::before{height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent); opacity:1;}
+  .card:hover{border-color:rgba(255,60,60,0.32); box-shadow:0 0 28px rgba(255,30,30,0.08);}
+  .card::before{height:1px; background:linear-gradient(90deg,transparent,rgba(255,60,60,0.6),transparent); opacity:1;}
   .page-head h1{font-size:30px; font-weight:800; letter-spacing:-0.02em;}
   .page-head p{font-size:13.5px;}
   .kpi-value{font-family:'Bricolage Grotesque',sans-serif; font-size:32px; letter-spacing:-0.02em;}
-  .btn-gold{border-radius:999px; padding:9px 18px; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); color:#1a1033; font-weight:800; box-shadow:0 6px 18px rgba(255,138,61,0.28); transition:transform .12s, box-shadow .12s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;}
-  .btn-gold:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(255,138,61,0.4);}
+  .btn-gold{border-radius:999px; padding:9px 18px; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); color:#fff; font-weight:800; box-shadow:0 6px 20px rgba(255,30,30,0.35); transition:transform .12s, box-shadow .12s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;}
+  .btn-gold:hover{transform:translateY(-1px); box-shadow:0 10px 28px rgba(255,30,30,0.55);}
   .btn-ghost{border-radius:999px;}
   .form-row input, .form-row select, .field{padding:9px 12px; border-radius:12px; border:1px solid var(--hairline); background:rgba(255,255,255,0.05); color:var(--text-primary); font-family:inherit; font-size:13px;}
-  .form-row input:focus, .form-row select:focus, .field:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,210,63,0.15);}
+  .form-row input:focus, .form-row select:focus, .field:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,45,45,0.18);}
   select option{background:var(--ink-navy-1);}
+  ::selection{background:rgba(255,45,45,0.35);}
+  ::-webkit-scrollbar-thumb{background:#3a1c1c;}
   .bar-track{height:10px; border-radius:999px;}
-  .bar-fill{border-radius:999px; background:linear-gradient(90deg,var(--accent-pink),var(--gold-dim),var(--gold));}
+  .bar-fill{border-radius:999px; background:linear-gradient(90deg,#6e0a10,var(--gold),#ff7a5c); box-shadow:0 0 10px rgba(255,45,45,0.5);}
   .profile-chip{border-radius:999px; padding:6px 16px 6px 6px;}
-  .avatar{background:linear-gradient(135deg,var(--accent-pink),var(--gold-dim)); color:#1a1033; border:none;}
+  .avatar{background:linear-gradient(135deg,#ff3b3b,#7a0a10); color:#fff; border:none;}
   .data-note{border-radius:999px;}
   footer.note{border-top:1px solid var(--hairline);}
 
   /* hero */
   .hero{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:14px;
-    background:linear-gradient(120deg, rgba(124,77,255,0.35), rgba(255,93,143,0.22) 55%, rgba(255,210,63,0.18));}
+    background:radial-gradient(ellipse 420px 260px at 92% 50%, rgba(255,30,30,0.32), transparent 70%), linear-gradient(120deg, rgba(60,8,10,0.85), rgba(20,10,10,0.75)); border-color:rgba(255,45,45,0.35);}
   .hero-kicker{font-size:13px; font-weight:700; color:var(--parchment-dim);}
   .hero-title{font-family:'Bricolage Grotesque',sans-serif; font-size:30px; font-weight:800; letter-spacing:-0.02em; margin:2px 0 4px;}
-  .hero-title .bounty-num{background:linear-gradient(90deg,var(--gold),var(--gold-dim)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero-title .bounty-num{background:linear-gradient(90deg,#ff7a5c,#ff2d2d); filter:drop-shadow(0 0 10px rgba(255,30,30,0.45)); -webkit-background-clip:text; background-clip:text; color:transparent;}
   .hero-sub{font-size:12.5px; color:var(--text-secondary); display:flex; gap:8px; flex-wrap:wrap;}
   .chip{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); font-size:11.5px; font-weight:700; color:var(--parchment);}
 
@@ -268,7 +277,7 @@
   .wanted:hover{transform:rotate(0deg) translateY(-4px) scale(1.02);}
   .wanted::after{content:""; position:absolute; inset:6px; border:2px solid rgba(59,36,16,0.35); border-radius:3px; pointer-events:none;}
   .w-rank{position:absolute; top:-10px; left:-10px; width:36px; height:36px; border-radius:50%; background:var(--accent-pink); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4); z-index:2;}
-  .w-rank.r1{background:linear-gradient(135deg,var(--gold),var(--gold-dim)); color:#1a1033;}
+  .w-rank.r1{background:linear-gradient(135deg,#ffd700,#c8961e); color:#2a1500;}
   .w-title{font-family:'Rye',serif; font-size:34px; line-height:1; letter-spacing:0.04em;}
   .w-photo{margin:10px auto 8px; width:120px; height:120px; border:3px solid #3b2410; background:linear-gradient(160deg, var(--c,#8a6a2c), #3b2410); display:flex; align-items:center; justify-content:center;
     font-family:'Bricolage Grotesque',sans-serif; font-size:40px; font-weight:800; color:#f1dfb6; filter:sepia(0.25);}
@@ -299,7 +308,7 @@
   .task-row{display:flex; align-items:center; gap:10px;}
   .tick{width:24px; height:24px; border-radius:8px; border:2px solid var(--text-faint); background:transparent; cursor:pointer; flex:none; display:flex; align-items:center; justify-content:center; color:#1a1033; font-weight:900; font-size:14px; padding:0;}
   .tick:hover{border-color:var(--gold);}
-  .tick.on{background:var(--status-good); border-color:var(--status-good);}
+  .tick.on{background:var(--status-good); border-color:var(--status-good); box-shadow:0 0 12px rgba(46,230,166,0.5);}
   .task-title{flex:1; font-size:13.5px; font-weight:600;}
   .task-item.done .task-title{text-decoration:line-through; text-decoration-color:rgba(255,255,255,0.35); color:var(--text-secondary);}
   .task-x{background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:16px; padding:0 4px;}
@@ -315,7 +324,7 @@
   .log-row .avatar{width:30px; height:30px; font-size:11px; flex:none;}
 
   /* toast + confetti */
-  #toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(30px); opacity:0; z-index:2000; background:var(--surface-card-hi); border:1px solid rgba(255,210,63,0.4); color:var(--parchment); padding:12px 20px; border-radius:999px; font-weight:800; font-size:13.5px; box-shadow:0 12px 30px rgba(0,0,0,0.5); transition:all .25s; pointer-events:none;}
+  #toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(30px); opacity:0; z-index:2000; background:var(--surface-card-hi); border:1px solid rgba(255,45,45,0.55); box-shadow:0 0 30px rgba(255,30,30,0.35); color:var(--parchment); padding:12px 20px; border-radius:999px; font-weight:800; font-size:13.5px; box-shadow:0 12px 30px rgba(0,0,0,0.5); transition:all .25s; pointer-events:none;}
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
   .confetti{position:fixed; top:-12px; width:9px; height:14px; z-index:1999; pointer-events:none; border-radius:2px; animation:confetti-fall var(--d,1.6s) ease-in forwards;}
   @keyframes confetti-fall{to{transform:translate(var(--x,0), 105vh) rotate(var(--r,540deg)); opacity:0.9;}}
@@ -324,8 +333,8 @@
 <body>
 <div id="authGate" style="display:none;">
   <div class="box">
-    <div class="wordmark">⚓ HAKI</div>
-    <div class="tagline">The Grand Line · MC Command Center</div>
+    <img src="mc-logo.jpg" alt="MC HAKI" style="width:170px; height:170px; border-radius:50%; object-fit:cover; box-shadow:0 0 40px rgba(255,30,30,0.45); margin-bottom:14px;">
+    <div class="tagline">All united for an unbreakable AIESEC in Morocco</div>
     <button class="google-btn" id="googleSignInBtn">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 18.9 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6 29.6 4 24 4c-7.5 0-13.9 4.2-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.2-5.1l-6.5-5.5c-2 1.4-4.7 2.3-7.7 2.3-5.2 0-9.6-3.3-11.2-8l-6.6 5.1C9.9 39.6 16.4 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.5 5.5C41.1 36 44 30.6 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>
       Sign in with Google
@@ -338,9 +347,9 @@
 
   <nav class="sidebar">
     <div class="brand">
-      <!-- MC logo slot: drop the MC HAKI logo file in the repo as mc-logo.png and it replaces the fallback mark automatically -->
-      <div class="logo-slot" id="logoSlot"><img src="mc-logo.png" alt="MC HAKI" onerror="this.remove(); document.getElementById('logoSlot').insertAdjacentHTML('beforeend','<svg width=26 height=26 viewBox=&quot;0 0 48 48&quot; fill=none><circle cx=24 cy=24 r=20 stroke=#1a1033 stroke-width=3.5 /><path d=&quot;M24 8v8M24 32v8M8 24h8M32 24h8&quot; stroke=#1a1033 stroke-width=3.5 stroke-linecap=round /><circle cx=24 cy=24 r=5 fill=#1a1033 /></svg>')"></div>
-      <div><div class="wordmark">HAKI</div><div class="tagline">Dream Beyond Limits.<br>Lead Beyond Fear.</div></div>
+      <!-- MC HAKI logo (mc-logo.jpg in the repo root) -->
+      <div class="logo-slot" id="logoSlot"><img src="mc-logo.jpg" alt="MC HAKI" onerror="this.remove(); document.getElementById('logoSlot').insertAdjacentHTML('beforeend','<svg width=26 height=26 viewBox=&quot;0 0 48 48&quot; fill=none><circle cx=24 cy=24 r=20 stroke=#1a1033 stroke-width=3.5 /><path d=&quot;M24 8v8M24 32v8M8 24h8M32 24h8&quot; stroke=#1a1033 stroke-width=3.5 stroke-linecap=round /><circle cx=24 cy=24 r=5 fill=#1a1033 /></svg>')"></div>
+      <div><div class="wordmark">HAKI<span class="kanji">覇気</span></div><div class="tagline">Dream Beyond Limits.<br>Lead Beyond Fear.</div></div>
     </div>
     <ul class="navlist" id="navlist">
       <li class="navitem" data-route="overview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg>Grand Line Overview</li>
@@ -879,7 +888,7 @@ const SAMPLE = {
 // Calendar tab.
 
 const CORNER_COLOR = { od:"var(--series-od)", brand:"var(--series-brand)", ops:"var(--series-ops)" };
-const CORNER_HEX = { od:"#2ee6a6", brand:"#ff5d8f", ops:"#4d9fff" }; // for alpha tints (CSS vars can't take a hex alpha suffix)
+const CORNER_HEX = { od:"#2ee6a6", brand:"#ffb020", ops:"#4d9fff" }; // for alpha tints (CSS vars can't take a hex alpha suffix)
 const STATUS_COLOR = { good:"var(--status-good)", warning:"var(--status-warning)", serious:"var(--status-serious)", critical:"var(--status-critical)" };
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const fmt = n => Number(n).toLocaleString("en-US");
@@ -966,7 +975,7 @@ async function refreshGame(){ await loadGame(); renderOverviewParts(); renderMem
 function toast(msg){ const t=document.getElementById("toast"); if(!t) return; t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"), 2600); }
 function confetti(){
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors=["#ffd23f","#ff8a3d","#ff5d8f","#2ee6a6","#4d9fff","#b8f25c"];
+  const colors=["#ff2d2d","#ff5a52","#a10d14","#ffffff","#ffb020","#ff7a5c"];
   for(let i=0;i<70;i++){
     const c=document.createElement("div"); c.className="confetti";
     c.style.left=Math.random()*100+"vw"; c.style.background=colors[i%colors.length];
@@ -1519,7 +1528,7 @@ async function renderCalendar(){
     if(!d) return `<div class="cal-cell cal-empty"></div>`;
     const key = calKey(y,m,d); const ts = tasksByDay[key]||[];
     const chips = [
-      ...ts.map(t=>{ const done=t.status==="completed", late=!done&&key<today; return `<div class="cal-chip" style="background:${done?"rgba(46,230,166,0.2)":late?"rgba(255,77,109,0.2)":"rgba(255,210,63,0.15)"}; color:${done?"var(--status-good)":late?"var(--status-critical)":"var(--gold-bright)"};">${done?"✓":"•"} ${esc(t.title)}</div>`; }),
+      ...ts.map(t=>{ const done=t.status==="completed", late=!done&&key<today; return `<div class="cal-chip" style="background:${done?"rgba(46,230,166,0.2)":late?"rgba(255,59,92,0.22)":"rgba(255,176,32,0.15)"}; color:${done?"var(--status-good)":late?"var(--status-critical)":"var(--status-warning)"};">${done?"✓":"•"} ${esc(t.title)}</div>`; }),
       ...(occsByDay[key]||[]).map(()=>`<div class="cal-chip" style="background:rgba(255,255,255,0.08); color:var(--text-secondary);">🗓 ritual</div>`)
     ];
     return `<div class="cal-cell ${key===today?"cal-today":""} ${key===day?"cal-selected":""}" data-day="${key}"><div class="cal-daynum">${d}</div>${chips.slice(0,3).join("")}${chips.length>3?`<div class="cal-chip-more">+${chips.length-3}</div>`:""}</div>`;
