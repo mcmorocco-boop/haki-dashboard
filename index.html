@@ -1149,10 +1149,11 @@ async function renderBrand(){
     </div>`).join("");
   el.innerHTML = pageHead("brand") + `
     <div class="coming-banner" style="color:var(--status-warning); border-color:rgba(251,179,21,0.3); background:rgba(251,179,21,0.08);">🗂️ This is a real workspace — add partners below as deals progress. Nothing here is sample data.</div>
-    <div class="grid grid-3" style="margin-bottom:14px;">
+    <div class="grid grid-4" style="margin-bottom:14px;">
       <div class="card"><h3>Pipeline value</h3><div class="kpi-value tabular">${fmt(totalValue)} MAD</div><div class="kpi-target">across ${prospects.length} active prospect${prospects.length===1?'':'s'}</div></div>
       <div class="card"><h3>Collected</h3><div class="kpi-value tabular" style="color:var(--status-good);">${fmt(collected)} MAD</div><div class="kpi-target">of ${fmt(DATA.national.revenue.target)} MAD target</div></div>
       <div class="card"><h3>Partners signed</h3><div class="kpi-value tabular">${signed}</div><div class="kpi-target">of ${DATA.national.partners.target} target</div></div>
+      <div class="card"><h3>Sign-ups (SU)</h3><div class="kpi-value tabular">${fmt(DATA.national.sus.current)}</div><div class="kpi-target">of ${fmt(DATA.national.sus.target)} target${DATA.national.sus.live?` · <span style="color:var(--status-good); font-weight:700;">✓ live${DATA.national.sus.asOf?`, as of ${esc(DATA.national.sus.asOf)}`:""}</span>`:` · <span style="color:var(--text-faint);">sample</span>`}</div></div>
     </div>
     <div class="card" style="margin-bottom:14px;">
       <h3>Business Development &amp; Partnerships — ${BD_STAGES.length}-stage pipeline</h3>
