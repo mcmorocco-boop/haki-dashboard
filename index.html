@@ -715,6 +715,13 @@ async function initAuth(){
 const isLead = () => CURRENT_MEMBER && (CURRENT_MEMBER.role === "mcp" || CURRENT_MEMBER.role === "corner_head");
 
 /* ---------- Google Calendar sync ---------- */
+const GCAL_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
+function gcalErrorMessage(res, json){
+  const msg = (json && json.error && json.error.message) || ("HTTP " + res.status);
+  if(res.status === 401){ sessionStorage.removeItem("google_provider_token"); return "your Google connection expired (they last about an hour). Click \"Reconnect\" under the calendar, then sync again."; }
+  if(res.status === 403 && /has not been used|disabled/i.test(msg)) return "the Google Calendar API isn't enabled for this project yet. " + msg;
+  return msg;
+}
 async function syncRitualToGoogleCalendar(ritual){
   const token = sessionStorage.getItem("google_provider_token");
   if(!token){
@@ -739,19 +746,19 @@ async function syncRitualToGoogleCalendar(ritual){
   const event = {
     summary: "HAKI — " + ritual.title,
     description: ritual.description || "Synced from the HAKI Dashboard.",
-    start: { dateTime: start.toISOString() },
-    end: { dateTime: end.toISOString() },
+    start: { dateTime: start.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Casablanca" },
+    end: { dateTime: end.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Casablanca" },
     recurrence,
     reminders: { useDefault:false, overrides:[{ method:"popup", minutes:10 }] }
   };
   try{
-    const res = await fetch("https://www.googleapis.com/calendar/v3/events", {
+    const res = await fetch(GCAL_EVENTS_URL, {
       method:"POST",
       headers:{ "Authorization":"Bearer "+token, "Content-Type":"application/json" },
       body: JSON.stringify(event)
     });
     const json = await res.json();
-    if(!res.ok) throw new Error(json.error && json.error.message || ("HTTP "+res.status));
+    if(!res.ok) throw new Error(gcalErrorMessage(res, json));
     await sb.from("rituals").update({ google_calendar_event_id: json.id }).eq("id", ritual.id);
     return true;
   }catch(e){
@@ -773,17 +780,18 @@ async function syncTaskToGoogleCalendar(task){
   const event = {
     summary: "HAKI — " + task.title,
     description: task.description || "Synced from the HAKI Dashboard.",
-    start: { dateTime: start }, end: { dateTime: end },
+    start: { dateTime: start, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Casablanca" },
+    end: { dateTime: end, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Casablanca" },
     reminders: { useDefault:false, overrides:[{ method:"popup", minutes:10 }] }
   };
   try{
-    const res = await fetch("https://www.googleapis.com/calendar/v3/events", {
+    const res = await fetch(GCAL_EVENTS_URL, {
       method:"POST",
       headers:{ "Authorization":"Bearer "+token, "Content-Type":"application/json" },
       body: JSON.stringify(event)
     });
     const json = await res.json();
-    if(!res.ok) throw new Error(json.error && json.error.message || ("HTTP "+res.status));
+    if(!res.ok) throw new Error(gcalErrorMessage(res, json));
     await sb.from("tasks").update({ google_calendar_event_id: json.id }).eq("id", task.id);
     return true;
   }catch(e){
