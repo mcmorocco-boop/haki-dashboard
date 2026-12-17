@@ -1,25 +1,25 @@
 {
   "source": "https://essence.aiesecmorocco.com/api/core (public, no token — see EXPA_API_GUIDE_for_Rayen.md)",
-  "fetched_at": "2026-12-17T06:03:45.431Z",
-  "essence_updated_at": "2026-12-16T22:18:42.269Z",
+  "fetched_at": "2026-12-17T07:30:17.763Z",
+  "essence_updated_at": "2026-12-17T07:21:21.883Z",
   "term": {
     "label": "MC term 26.27",
     "start": "2026-08-01",
-    "end": "2026-12-16"
+    "end": "2026-12-17"
   },
   "national": {
-    "su": 7656,
-    "apd": 207,
+    "su": 7695,
+    "apd": 210,
     "realized": 66,
     "perProgramme": {
       "ogv": {
-        "applied": 9958,
-        "an_accepted": 88,
-        "approved": 82,
+        "applied": 9987,
+        "an_accepted": 89,
+        "approved": 85,
         "realized": 43
       },
       "ogt": {
-        "applied": 4719,
+        "applied": 4720,
         "an_accepted": 30,
         "approved": 26,
         "realized": 15
@@ -41,37 +41,37 @@
   "lcs": [
     {
       "name": "Marrakech",
-      "signups": 646,
+      "signups": 650,
       "approved": 3,
       "realized": 0
     },
     {
       "name": "Casablanca",
-      "signups": 1981,
-      "approved": 121,
+      "signups": 1989,
+      "approved": 122,
       "realized": 34
     },
     {
       "name": "Rabat",
-      "signups": 779,
-      "approved": 21,
+      "signups": 785,
+      "approved": 22,
       "realized": 5
     },
     {
       "name": "Tangier",
-      "signups": 501,
+      "signups": 503,
       "approved": 11,
       "realized": 1
     },
     {
       "name": "Agadir",
-      "signups": 907,
-      "approved": 9,
+      "signups": 916,
+      "approved": 10,
       "realized": 7
     },
     {
       "name": "Morocco (MC)",
-      "signups": 1229,
+      "signups": 1232,
       "approved": 13,
       "realized": 4
     },
@@ -83,13 +83,13 @@
     },
     {
       "name": "Meknes",
-      "signups": 455,
+      "signups": 456,
       "approved": 14,
       "realized": 6
     },
     {
       "name": "Oujda",
-      "signups": 74,
+      "signups": 76,
       "approved": 0,
       "realized": 0
     }
