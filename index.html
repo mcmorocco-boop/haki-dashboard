@@ -879,6 +879,7 @@ const SAMPLE = {
 // Calendar tab.
 
 const CORNER_COLOR = { od:"var(--series-od)", brand:"var(--series-brand)", ops:"var(--series-ops)" };
+const CORNER_HEX = { od:"#2ee6a6", brand:"#ff5d8f", ops:"#4d9fff" }; // for alpha tints (CSS vars can't take a hex alpha suffix)
 const STATUS_COLOR = { good:"var(--status-good)", warning:"var(--status-warning)", serious:"var(--status-serious)", critical:"var(--status-critical)" };
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const fmt = n => Number(n).toLocaleString("en-US");
@@ -1619,7 +1620,7 @@ function renderMembers(){
   if(!el || !GAME){ if(el) el.innerHTML = pageHead("members") + `<div class="card">Loading the wanted board…</div>`; return; }
   const maxBounty = Math.max(...GAME.corners.map(c=>c.bounty));
   const war = GAME.corners.map(c=>`
-    <div class="cw-card" style="border-color:${CORNER_COLOR[c.key]}55; background:linear-gradient(140deg, ${CORNER_COLOR[c.key]}22, var(--surface-card) 70%);">
+    <div class="cw-card" style="border-color:${CORNER_HEX[c.key]}66; background:linear-gradient(140deg, ${CORNER_HEX[c.key]}2e, var(--surface-card) 70%);">
       ${c.bounty>0 && c.bounty===maxBounty ? `<div class="cw-crown">👑</div>` : ""}
       <div class="cw-name" style="color:${CORNER_COLOR[c.key]};">${c.label} Corner</div>
       <div class="cw-bounty tabular">${fmtB(c.bounty)}</div>
