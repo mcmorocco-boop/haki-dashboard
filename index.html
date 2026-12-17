@@ -1467,7 +1467,7 @@ async function renderOPS(){
    Dead simple on purpose: pick a day, add your tasks, tick one off, drop a
    quick report (text and/or a file), done — your bounty updates instantly.
    The month view shows any crew member's tasks; rituals live in a fold. */
-const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null, reportFor:null };
+const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null, reportFor:null, rejectFor:null };
 let CAL_TASKS = [];
 function calKey(y,m,d){ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
@@ -1491,7 +1491,7 @@ async function completeMyTask(id){
   if(file){ const rep = await uploadReport(file, {}); if(!rep) return; report_id = rep.id; }
   const task = (CAL_TASKS.find(t=>t.id===id)) || {};
   const selfValidates = canValidateFor(task.corner, task.assigned_to); // only the MCP, for their own tasks
-  const patch = { status: selfValidates ? "completed" : "pending_validation", completed_at:new Date().toISOString(), report_note: note.trim() || null };
+  const patch = { status: selfValidates ? "completed" : "pending_validation", completed_at:new Date().toISOString(), report_note: note.trim() || null, rejection_note:null, rejected_by:null, rejected_at:null };
   if(report_id) patch.report_id = report_id;
   const { error } = await sb.from("tasks").update(patch).eq("id", id);
   if(error){ toast("Couldn't save: " + error.message); return; }
@@ -1500,6 +1500,40 @@ async function completeMyTask(id){
   else toast("Sent for validation ⏳ — your bounty grows once it's validated");
   await refreshGame(); renderCalendar();
 }
+async function rejectTask(id){
+  const reason = ((document.getElementById("rejNote-t"+id)||{}).value||"").trim();
+  if(!reason){ toast("Add a short reason so they know what to fix"); return; }
+  const { error } = await sb.from("tasks").update({ status:"todo", completed_at:null, rejection_note:reason, rejected_by:CURRENT_MEMBER.id, rejected_at:new Date().toISOString() }).eq("id", id);
+  if(error){ toast("Couldn't reject: " + error.message); return; }
+  CAL_STATE.rejectFor = null; toast("Task rejected ❌ — sent back with your reason");
+  await refreshGame(); renderCalendar();
+}
+async function rejectOccurrence(id){
+  const reason = ((document.getElementById("rejNote-o"+id)||{}).value||"").trim();
+  if(!reason){ toast("Add a short reason so they know what to fix"); return; }
+  const { error } = await sb.from("ritual_occurrences").update({ status:"missed", rejection_note:reason, rejected_by:CURRENT_MEMBER.id, rejected_at:new Date().toISOString() }).eq("id", id);
+  if(error){ toast("Couldn't reject: " + error.message); return; }
+  CAL_STATE.rejectFor = null; toast("Ritual rejected ❌");
+  renderCalendar();
+}
+async function deleteRitual(id, title){
+  if(!confirm(`Delete the ritual "${title}" and its whole history?`)) return;
+  const { error } = await sb.from("rituals").delete().eq("id", id);
+  if(error){ toast("Couldn't delete: " + error.message); return; }
+  toast("Ritual deleted 🗑"); renderCalendar();
+}
+// Inline "reject with a reason" box; kind = "t" (task) or "o" (ritual occurrence)
+function rejectControls(kind, id, validateCall){
+  const key = kind+id;
+  if(CAL_STATE.rejectFor === key) return `<div class="report-box" style="margin-top:8px;">
+      <textarea id="rejNote-${key}" placeholder="Why is it rejected? What should they fix?" style="min-height:54px;"></textarea>
+      <div class="report-actions">
+        <button class="btn-gold" style="background:linear-gradient(90deg,#5a0a10,#b3121b);" onclick="${kind==="t"?`rejectTask('${id}')`:`rejectOccurrence('${id}')`}">Reject ❌</button>
+        <button class="btn-ghost" onclick="CAL_STATE.rejectFor=null; renderCalendar();">Cancel</button>
+      </div></div>`;
+  return `<div class="report-actions" style="margin-top:6px;"><button class="btn-gold" onclick="${validateCall}">Validate ✓</button><button class="btn-ghost" style="border-color:rgba(255,59,92,0.5); color:var(--status-critical);" onclick="CAL_STATE.rejectFor='${key}'; renderCalendar(); setTimeout(()=>{const t=document.getElementById('rejNote-${key}'); if(t) t.focus();},30);">Reject ✕</button></div>`;
+}
+const rejectedNotice = (who, note) => `<div class="task-report" style="background:rgba(255,59,92,0.1); border:1px solid rgba(255,59,92,0.35); color:var(--parchment);">❌ <b>Rejected${who?" by "+esc(who):""}:</b> ${esc(note)}</div>`;
 async function sendBackTask(id){
   const { error } = await sb.from("tasks").update({ status:"todo", completed_at:null }).eq("id", id);
   if(error){ toast("Couldn't send back: " + error.message); return; }
@@ -1573,7 +1607,8 @@ async function renderCalendar(){
         ${done?`<span class="tag-pill" style="background:rgba(46,230,166,0.15); color:var(--status-good);">validated</span>`:""}
         ${viewingMe && !done && !t.assigned_by ? `<button class="task-x" title="Delete" onclick="deleteMyTask('${t.id}')">×</button>` : ""}
       </div>
-      ${pending && validator ? `<div class="report-actions" style="margin-top:8px;"><button class="btn-gold" onclick="validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)">Validate ✓</button><button class="btn-ghost" onclick="sendBackTask('${t.id}')">Send back</button></div>` : ""}
+      ${pending && validator ? rejectControls("t", t.id, `validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)`) : ""}
+      ${!done && !pending && t.rejection_note ? rejectedNotice(memberName(t.rejected_by), t.rejection_note) : ""}
       ${(done || pending) && (t.report_note || t.report_id) ? `<div class="task-report">${t.report_note?esc(t.report_note):""}${t.report_note&&t.report_id?"<br>":""}${fileLink(reportById[t.report_id])}</div>` : ""}
       ${reporting ? `<div class="report-box">
         <textarea id="reportNote-${t.id}" placeholder="Quick report: what got done? (optional but your corner head will love you)"></textarea>
@@ -1638,10 +1673,15 @@ async function renderCalendar(){
     const cadence = freqLabel[r.frequency] + (r.frequency==="weekly" && r.day_of_week!=null ? " · "+dayAbbr[r.day_of_week] : "") + (r.time_of_day ? " · "+r.time_of_day.slice(0,5) : "");
     const pending = occs.filter(o=>o.ritual_id===r.id && o.status==="pending_validation");
     const mine = r.owner_id===CURRENT_MEMBER.id;
-    return `<div class="occ-row"><div style="flex:1;"><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style="color:var(--status-good);">synced to Google Calendar</span>':''}</div></div>
+    const lastRejected = occs.filter(o=>o.ritual_id===r.id && o.status==="missed" && o.rejection_note).sort((a,b)=>String(b.rejected_at||"").localeCompare(String(a.rejected_at||"")))[0];
+    const canDelete = mine || isMcp();
+    return `<div class="occ-row" style="align-items:flex-start;"><div style="flex:1; min-width:180px;"><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style="color:var(--status-good);">synced to Google Calendar</span>':''}</div>
+        ${mine && lastRejected ? rejectedNotice(memberName(lastRejected.rejected_by), lastRejected.rejection_note + " (" + new Date(lastRejected.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}) + ")") : ""}
+        ${pending.length && canValidateMember(r.owner_id) ? pending.map(o=>`<div style="margin-top:6px; font-size:11.5px; color:var(--text-secondary);">Logged ${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}${o.report_id?` · ${fileLink(reportById[o.report_id])}`:""}${rejectControls("o", o.id, `validateOccurrence('${o.id}').then(renderCalendar)`)}</div>`).join("") : ""}
+      </div>
       ${mine ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Google Calendar</button>` : ""}
       <label class="btn-ghost" style="cursor:pointer;">Log it + report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); toast('Ritual logged ✅'); renderCalendar(); })(event)"></label>
-      ${pending.length && canValidateMember(r.owner_id) ? pending.map(o=>`<button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</button>`).join("") : ""}
+      ${canDelete ? `<button class="btn-ghost" title="Delete ritual" onclick="deleteRitual('${r.id}', '${esc(r.title).replace(/'/g,"&#39;")}')">🗑</button>` : ""}
     </div>`;
   }).join("") || `<div style="font-size:12px; color:var(--text-faint);">No rituals yet.</div>`;
 
@@ -1655,12 +1695,13 @@ async function renderCalendar(){
         <div style="flex:1; min-width:0;"><div style="font-size:12.5px;"><b>${esc(who.full_name||who.email||"—")}</b> · <b style="color:var(--gold-bright);">${esc(t.title)}</b> <span class="corner-tag tag-${t.corner||"ops"}">${esc((t.corner||"ops").toUpperCase())}</span> <span style="color:var(--text-faint); font-size:11px;">${esc(t.due_date||"")}</span></div>
           ${t.report_note?`<div style="font-size:12px; color:var(--text-secondary); margin-top:3px; white-space:pre-wrap;">${esc(t.report_note)}</div>`:`<div style="font-size:11.5px; color:var(--text-faint); margin-top:3px;">No written report</div>`}
           ${t.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[t.report_id])}</div>`:""}
+          ${rejectControls("t", t.id, `validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)`)}
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn-gold" onclick="validateTask('${t.id}').then(()=>refreshGame()).then(renderCalendar)">Validate ✓</button><button class="btn-ghost" onclick="sendBackTask('${t.id}')">Send back</button></div>
       </div>`; }).join("")}
       ${queueOccs.map(o=>{ const r = rituals.find(x=>x.id===o.ritual_id)||{}; return `<div class="log-row"><div style="font-size:16px;">🗓</div>
-        <div style="flex:1;"><div style="font-size:12.5px;"><b>${esc(memberName(r.owner_id))}</b> · ritual <b style="color:var(--gold-bright);">${esc(r.title||"")}</b> <span style="color:var(--text-faint); font-size:11px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span></div>${o.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[o.report_id])}</div>`:""}</div>
-        <button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ✓</button></div>`; }).join("")}
+        <div style="flex:1;"><div style="font-size:12.5px;"><b>${esc(memberName(r.owner_id))}</b> · ritual <b style="color:var(--gold-bright);">${esc(r.title||"")}</b> <span style="color:var(--text-faint); font-size:11px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span></div>${o.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[o.report_id])}</div>`:""}
+          ${rejectControls("o", o.id, `validateOccurrence('${o.id}').then(renderCalendar)`)}</div>
+      </div>`; }).join("")}
     </div>` : "";
 
   const googleConnected = !!sessionStorage.getItem("google_provider_token");
