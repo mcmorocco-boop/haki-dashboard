@@ -206,6 +206,18 @@
   .ritual-name{flex:1; font-size:12.5px; font-weight:700; color:var(--parchment);}
   .ritual-cadence{font-size:10.5px; color:var(--text-faint); width:80px;}
   .section-sub{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-faint); margin:4px 0 10px; font-weight:700;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .cal-dow{font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-faint); font-weight:700; text-align:center; padding:4px 0;}
+  .cal-cell{min-height:64px; border:1px solid var(--hairline); border-radius:7px; padding:4px; cursor:pointer; background:rgba(255,255,255,0.02); display:flex; flex-direction:column; gap:2px; overflow:hidden;}
+  .cal-cell:hover{background:rgba(224,180,84,0.07);}
+  .cal-cell.cal-empty{border-color:transparent; cursor:default; background:transparent;}
+  .cal-cell.cal-empty:hover{background:transparent;}
+  .cal-cell.cal-today{border-color:var(--gold-bright);}
+  .cal-cell.cal-selected{background:rgba(224,180,84,0.14); border-color:var(--gold-bright);}
+  .cal-daynum{font-size:10.5px; color:var(--text-faint); font-weight:700;}
+  .cal-chip{font-size:9px; padding:1.5px 4px; border-radius:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cal-chip-more{font-size:9px; color:var(--text-faint);}
+  @media (max-width:800px){.cal-cell{min-height:44px;} .cal-chip{display:none;} .cal-daynum{font-size:11px;}}
 </style>
 </head>
 <body>
@@ -235,10 +247,7 @@
       <li class="navitem" data-route="ops"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>OPS Corner</li>
       <li class="navitem" data-route="national"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V7l6-3 6 3 4-2v12l-4 2-6-3-6 3Z"/></svg>National Performance</li>
       <li class="navitem" data-route="members"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="8" r="2.4"/><path d="M15.5 14.3c2.6.3 4.5 2.7 4.5 5.7"/></svg>MC Members</li>
-      <li class="navitem" data-route="lcs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>LCs Command Center</li>
-      <li class="navitem" data-route="meetings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings & Rituals</li>
-      <li class="navitem" data-route="missions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16l5-3 5 3V4"/><path d="M14 4h6v9l-3-2-3 2Z"/></svg>Missions & Tasks</li>
-      <li class="navitem" data-route="reports"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V4l9 0 5 5v11Z"/><path d="M9 11h6M9 15h6"/></svg>Reports & Analytics</li>
+      <li class="navitem" data-route="calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</li>
       <li class="navitem" data-route="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.2-1.6l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.8-1.6L13.3 2h-2.6l-.4 2.8a7 7 0 0 0-2.8 1.6l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .5 0 1 .2 1.6l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.8 1.6l.4 2.8h2.6l.4-2.8a7 7 0 0 0 2.8-1.6l2.3.9 2-3.4-2-1.5c.2-.6.2-1 .2-1.6Z"/></svg>Settings</li>
     </ul>
     <div class="nav-group-label">Voyage status</div>
@@ -310,10 +319,7 @@
     <section class="view" id="view-brand"></section>
     <section class="view" id="view-ops"></section>
     <section class="view" id="view-members"></section>
-    <section class="view" id="view-lcs"></section>
-    <section class="view" id="view-meetings"></section>
-    <section class="view" id="view-missions"></section>
-    <section class="view" id="view-reports"></section>
+    <section class="view" id="view-calendar"></section>
     <section class="view" id="view-settings"></section>
 
     <footer class="note">MC HAKI · The Grand Line · built for AIESEC in Morocco's MC. Original iconography only — no licensed artwork.</footer>
@@ -662,6 +668,45 @@ async function syncRitualToGoogleCalendar(ritual){
   }
 }
 
+// One-off (non-recurring) Google Calendar event for a task's due date.
+async function syncTaskToGoogleCalendar(task){
+  const token = sessionStorage.getItem("google_provider_token");
+  if(!token){
+    alert("No Google Calendar access token on this session. Click \"Reconnect Google Calendar\" above, then try syncing again.");
+    return false;
+  }
+  if(!task.due_date){ alert("This task has no due date to sync."); return false; }
+  const start = task.due_date + "T09:00:00";
+  const end = task.due_date + "T09:30:00";
+  const event = {
+    summary: "HAKI — " + task.title,
+    description: task.description || "Synced from the HAKI Dashboard.",
+    start: { dateTime: start }, end: { dateTime: end },
+    reminders: { useDefault:false, overrides:[{ method:"popup", minutes:10 }] }
+  };
+  try{
+    const res = await fetch("https://www.googleapis.com/calendar/v3/events", {
+      method:"POST",
+      headers:{ "Authorization":"Bearer "+token, "Content-Type":"application/json" },
+      body: JSON.stringify(event)
+    });
+    const json = await res.json();
+    if(!res.ok) throw new Error(json.error && json.error.message || ("HTTP "+res.status));
+    await sb.from("tasks").update({ google_calendar_event_id: json.id }).eq("id", task.id);
+    return true;
+  }catch(e){
+    alert("Google Calendar sync failed: " + e.message);
+    return false;
+  }
+}
+
+// The Google access token Supabase hands back only arrives right after the
+// OAuth redirect and is never refreshed in the background — it goes stale
+// (Google tokens last ~1 hour) or is simply absent on a normal page visit.
+// This re-runs the Google OAuth step (without signing the member out of the
+// app) purely to pull a fresh token into this session.
+async function reconnectGoogleCalendar(){ await signInWithGoogle(); }
+
 /* ---------- Rituals DB helpers ---------- */
 async function dbFetchRituals(){
   const { data } = await sb.from("rituals").select("*").order("created_at", { ascending:false });
@@ -696,6 +741,10 @@ async function dbCreateTask({ title, description, corner, assigned_to, due_date 
 async function dbUpdateTaskStatus(taskId, status){
   const { error } = await sb.from("tasks").update({ status }).eq("id", taskId);
   return !error;
+}
+async function dbFetchReports(){
+  const { data } = await sb.from("reports").select("*").order("created_at", { ascending:false }).limit(25);
+  return data || [];
 }
 
 /* ---------- Report upload (shared by rituals & tasks) ---------- */
@@ -761,48 +810,10 @@ const SAMPLE = {
   ]
 };
 
-/* ============== DETAIL SAMPLE DATA for OD / Brand / OPS / LCs / Meetings / Missions ============== */
-const DETAIL = {
-  // LC names are the 9 real active LCs as confirmed. Scores/dims/coaching/
-  // recruitment numbers below are still PLACEHOLDER SAMPLE data — not to be
-  // read as real — pending the OD data source to be connected.
-  lcs: [
-    { name:"Rabat", score:88, tier:"healthy", dims:{front:90,back:84,membership:92,leadership:88,exchange:86,financial:88}, members:34, atRisk:false },
-    { name:"Casablanca", score:81, tier:"healthy", dims:{front:85,back:78,membership:80,leadership:83,exchange:79,financial:81}, members:41, atRisk:false },
-    { name:"Agadir", score:76, tier:"support-needed", dims:{front:78,back:72,membership:77,leadership:74,exchange:80,financial:75}, members:24, atRisk:false },
-    { name:"Marrakech", score:69, tier:"support-needed", dims:{front:70,back:62,membership:71,leadership:68,exchange:74,financial:68}, members:19, atRisk:false },
-    { name:"Meknes", score:64, tier:"support-needed", dims:{front:66,back:58,membership:65,leadership:62,exchange:68,financial:60}, members:17, atRisk:false },
-    { name:"Ben Guerir", score:58, tier:"support-needed", dims:{front:60,back:52,membership:59,leadership:56,exchange:62,financial:55}, members:14, atRisk:false },
-    { name:"Oujda", score:55, tier:"at-risk", dims:{front:57,back:48,membership:54,leadership:52,exchange:60,financial:54}, members:12, atRisk:true },
-    { name:"Tangier", score:52, tier:"at-risk", dims:{front:55,back:44,membership:50,leadership:48,exchange:58,financial:52}, members:11, atRisk:true },
-    { name:"El Jadida", score:46, tier:"critical", dims:{front:48,back:40,membership:44,leadership:42,exchange:50,financial:46}, members:8, atRisk:true }
-  ],
-  // coaching, recruitment, bdPipeline and exchangeFunnel sample data removed
-  // — OD Corner, Brand Corner and OPS Corner are now real workspaces backed
-  // by Supabase (lc_coaching/od_expansions/od_process_items,
-  // brand_partners_pipeline, ops_exchange_data).
-  rituals: [
-    { name:"Weekly MC Sync", cadence:"Weekly", last:"2026-12-14", next:"2026-12-21", completion:96, owner:"All MC" },
-    { name:"O2O — OD Head ↔ LCPs", cadence:"Bi-weekly", last:"2026-12-10", next:"2026-12-24", completion:83, owner:"Oualid Mejdoubi" },
-    { name:"Commission Calls — oGX", cadence:"Weekly", last:"2026-12-12", next:"2026-12-19", completion:90, owner:"Wadie" },
-    { name:"Commission Calls — iGX", cadence:"Weekly", last:"2026-12-11", next:"2026-12-18", completion:78, owner:"Wadie" },
-    { name:"Brand & BD Pipeline Review", cadence:"Weekly", last:"2026-12-09", next:"2026-12-16", completion:100, owner:"Othman" },
-    { name:"Coach ↔ LC Meetings", cadence:"Bi-weekly", last:"2026-12-05", next:"2026-12-19", completion:65, owner:"OD Corner" },
-    { name:"Finance Checkpoint", cadence:"Monthly", last:"2026-11-28", next:"2026-12-28", completion:100, owner:"Othman" }
-  ],
-  tasks: [
-    { title:"Launch December oGTa activation at FSJES Rabat", owner:"Mouhamed Lachhab", corner:"ops", status:"in-progress", due:"2026-12-18" },
-    { title:"Finalize KICKOFF 26 delegate logistics", owner:"Oualid Mejdoubi", corner:"od", status:"under-review", due:"2026-12-17" },
-    { title:"Close Maroc Telecom partnership contract", owner:"Nizar Bouajaji", corner:"brand", status:"in-progress", due:"2026-12-20" },
-    { title:"El Jadida LC emergency support plan", owner:"Salah Eddine Ait Moussa", corner:"od", status:"overdue", due:"2026-12-10" },
-    { title:"December Instagram content calendar", owner:"Ikhlass Choukri", corner:"brand", status:"completed", due:"2026-12-05" },
-    { title:"iGV partner-entity outreach — 3 new countries", owner:"Mouhamed Kahri", corner:"ops", status:"not-started", due:"2026-12-23" },
-    { title:"Coaching session — Oujda LCP", owner:"Meryem Ahjir", corner:"od", status:"overdue", due:"2026-12-11" },
-    { title:"National performance campaign — week 7 report", owner:"Wadie", corner:"ops", status:"blocked", due:"2026-12-15" },
-    { title:"Q4 MC financial reconciliation", owner:"Othman", corner:"brand", status:"not-started", due:"2026-12-29" },
-    { title:"Recruitment conversion audit — all LCs", owner:"Meryem Ahjir", corner:"od", status:"in-progress", due:"2026-12-22" }
-  ]
-};
+// All former DETAIL sample data (LC health/dims, sample rituals, sample
+// tasks) has been removed — LCs Command Center is gone, and real rituals
+// and tasks are DB-backed via dbFetchRituals()/dbFetchTasks() in the
+// Calendar tab.
 
 const CORNER_COLOR = { od:"var(--series-od)", brand:"var(--series-brand)", ops:"var(--series-ops)" };
 const STATUS_COLOR = { good:"var(--status-good)", warning:"var(--status-warning)", serious:"var(--status-serious)", critical:"var(--status-critical)" };
@@ -946,13 +957,7 @@ const PLACEHOLDERS = {
     modules:[["Online Marketing","content calendar, reach, engagement, sign-ups per platform (Instagram, Facebook, LinkedIn, TikTok)"],["Offline Marketing & Market Penetration","university mapping, activations, leads/SUs per campus"],["Business Development & Partnerships","11-stage B2B pipeline toward 10 partners / 1,000,000 MAD, revenue by stage vs. collected"]]},
   ops: { title:"⚙️ OPS Corner", desc:"Operational execution, growth, quality and development across all six exchange products.", head:"Wadie (OPS Head) · Mouhamed Lachhab (oGV) · Mouhamed Kahri (oGT) · Imen (oversight)",
     modules:[["Exchange Performance","funnel per product: sign-ups → applicants → approved → accepted → realized"],["Product Development","sustainability checklist per product manager"],["International Relations Management","partner-entity pipeline, world map, performance by country/entity/product"]]},
-  lcs:{ title:"🏝️ LCs Command Center", desc:"Every Local Committee's health, growth path and risk status in one place.", head:null,
-    modules:[["LC Health Map","front/back-office, membership, leadership, exchange, financial health per LC — ranked, not invented"],["At-risk alerts","automatic flag when an LC drops below its configured thresholds"]]},
-  meetings:{ title:"🗓️ Meetings & Rituals", desc:"Calendar and completion-rate tracking for every leadership ritual.", head:null,
-    modules:[["Ritual calendar","leadership meetings, O2Os, commission calls, coach meetings, agenda planning/execution"],["Overdue ritual alerts","per LC and per responsible MC member"]]},
-  missions:{ title:"📜 Missions & Tasks", desc:"The core task & checklist engine — strategic, operational, weekly, monthly, quarterly, recurring and emergency tasks.", head:null,
-    modules:[["Kanban & calendar views","Not Started → In Progress → Under Review → Completed / Blocked / Overdue"],["Validation workflow","a task is not auto-completed by its deadline or by its owner alone — the corner head validates it"],["Audit trail","full history per task"]]},
-  reports:{ title:"📊 Reports & Analytics", desc:"Recurring reports and deep analytics across every corner and LC.", head:null, modules:[["Monthly/quarterly MC report","auto-compiled from corner and national data"],["Custom analytics","filter by corner, product, LC, or member"]]},
+  calendar:{ title:"🗓️ Calendar", desc:"One place for every MC member's rituals, tasks and reports — Meetings & Rituals, Missions & Tasks and Reports & Analytics, merged.", head:null, modules:[]},
   settings:{ title:"⚙️ Settings", desc:"Team roster, XP/scoring rules and data sources.", head:null, modules:[]}
 };
 
@@ -1272,82 +1277,123 @@ async function renderOPS(){
   }));
 }
 
-/* ---------- render: LCs Command Center ---------- */
-function renderLCs(){
-  const el = document.getElementById("view-lcs");
-  const dimLabels = {front:"Front",back:"Back",membership:"Memb.",leadership:"Lead.",exchange:"Exch.",financial:"Fin."};
-  const cards = DETAIL.lcs.map(lc=>`
-    <div class="lc-card">
-      <div class="lc-card-top"><span class="nm">${esc(lc.name)}</span><span class="tier-pill tier-${lc.tier}">${esc(tierLabel(lc.tier))}</span></div>
-      <div style="font-size:11px; color:var(--text-faint);">${lc.members} members · composite score <b style="color:${scoreColor(lc.score)};">${lc.score}</b></div>
-      <div class="dim-grid">${Object.entries(lc.dims).map(([k,v])=>`<div class="dim-cell"><span class="v" style="color:${scoreColor(v)};">${v}</span>${dimLabels[k]}</div>`).join("")}</div>
-    </div>`).join("");
-  const atRisk = DETAIL.lcs.filter(lc=>lc.atRisk);
-  el.innerHTML = pageHead("lcs", pendingDataBanner("LC health")) + `
-    <div class="grid grid-2" style="margin-bottom:14px;">${cards}</div>
-    <div class="card"><h3>At-risk alerts</h3>
-      ${atRisk.length ? atRisk.map(lc=>`<div class="alert-row"><div class="alert-dot" style="background:var(--status-critical);"></div><div><div class="alert-title">${esc(lc.name)} — below configured health threshold</div><div class="alert-meta">Composite score ${lc.score} · flagged by LC Health Map</div></div></div>`).join("") : `<div style="font-size:12.5px; color:var(--text-faint);">No LCs currently below threshold.</div>`}
-    </div>`;
-}
+/* ---------- render: Calendar ----------
+   Merges Meetings & Rituals, Missions & Tasks and Reports & Analytics into
+   one tab: a real per-MC-member calendar (rituals + task due-dates), the
+   same add/validate workflow as before, and a real recent-reports feed. */
+const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null };
+function calKey(y,m,d){ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
 
-/* ---------- render: Meetings & Rituals (real, DB-backed) ---------- */
-async function renderMeetings(){
-  const el = document.getElementById("view-meetings");
-  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("meetings") + `<div class="card">Sign in to see rituals.</div>`; return; }
-  const rituals = await dbFetchRituals();
+async function renderCalendar(){
+  const el = document.getElementById("view-calendar");
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("calendar") + `<div class="card">Sign in to see the calendar.</div>`; return; }
+
+  const now = new Date();
+  if(CAL_STATE.year===null){ CAL_STATE.year = now.getFullYear(); CAL_STATE.month = now.getMonth(); CAL_STATE.memberId = CURRENT_MEMBER.id; }
+  const memberId = CAL_STATE.memberId;
+
+  const [rituals, tasks, reports] = await Promise.all([ dbFetchRituals(), dbFetchTasks(), dbFetchReports() ]);
   const occs = await dbFetchOccurrences(rituals.map(r=>r.id));
+
+  const memberRituals = rituals.filter(r=>r.owner_id===memberId);
+  const memberRitualIds = new Set(memberRituals.map(r=>r.id));
+  const memberOccs = occs.filter(o=>memberRitualIds.has(o.ritual_id));
+  const memberTasks = tasks.filter(t=>t.assigned_to===memberId);
+
+  const occsByDay = {}; memberOccs.forEach(o=>{ const k=o.occurs_at.slice(0,10); (occsByDay[k]=occsByDay[k]||[]).push(o); });
+  const tasksByDay = {}; memberTasks.forEach(t=>{ if(!t.due_date) return; (tasksByDay[t.due_date]=tasksByDay[t.due_date]||[]).push(t); });
+
+  // ---- month grid ----
+  const y=CAL_STATE.year, m=CAL_STATE.month;
+  const firstDow = (new Date(y,m,1).getDay()+6)%7; // Monday-first
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const todayStr = now.toISOString().slice(0,10);
+  const cellDays = [];
+  for(let i=0;i<firstDow;i++) cellDays.push(null);
+  for(let d=1; d<=daysInMonth; d++) cellDays.push(d);
+  while(cellDays.length % 7 !== 0) cellDays.push(null);
+
+  const dayCellHtml = (d) => {
+    if(!d) return `<div class="cal-cell cal-empty"></div>`;
+    const key = calKey(y,m,d);
+    const dOccs = occsByDay[key]||[], dTasks = tasksByDay[key]||[];
+    const chips = [
+      ...dOccs.map(o=>`<div class="cal-chip" style="background:${o.status==='done'?'rgba(10,172,35,0.2)':o.status==='pending_validation'?'rgba(224,180,84,0.2)':'rgba(111,128,152,0.25)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--text-secondary)'};">🗓 ${esc((memberRituals.find(r=>r.id===o.ritual_id)||{}).title||"Ritual")}</div>`),
+      ...dTasks.map(t=>`<div class="cal-chip" style="background:${t.status==='completed'?'rgba(10,172,35,0.2)':t.status==='pending_validation'?'rgba(224,180,84,0.2)':'rgba(224,180,84,0.12)'}; color:${t.status==='completed'?'var(--status-good)':'var(--gold-bright)'};">✅ ${esc(t.title)}</div>`)
+    ];
+    const shown = chips.slice(0,3).join("");
+    const more = chips.length>3 ? `<div class="cal-chip-more">+${chips.length-3} more</div>` : "";
+    const isToday = key===todayStr, isSelected = key===CAL_STATE.selectedDay;
+    return `<div class="cal-cell ${isToday?'cal-today':''} ${isSelected?'cal-selected':''}" data-day="${key}">
+      <div class="cal-daynum">${d}</div>${shown}${more}
+    </div>`;
+  };
+  const grid = `<div class="cal-grid">
+    ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<div class="cal-dow">${w}</div>`).join("")}
+    ${cellDays.map(dayCellHtml).join("")}
+  </div>`;
+
+  const monthLabel = new Date(y,m,1).toLocaleDateString("en-GB",{month:"long", year:"numeric"});
+  const memberOptions = MEMBERS_CACHE.map(mm=>`<option value="${mm.id}" ${mm.id===memberId?'selected':''}>${esc(mm.full_name||mm.email)}</option>`).join("");
+
+  // ---- day detail (selected day, else next 7 days) ----
+  let detailTitle, detailOccs, detailTasks;
+  if(CAL_STATE.selectedDay){
+    detailTitle = new Date(CAL_STATE.selectedDay+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long", day:"2-digit", month:"long"});
+    detailOccs = occsByDay[CAL_STATE.selectedDay]||[];
+    detailTasks = tasksByDay[CAL_STATE.selectedDay]||[];
+  } else {
+    detailTitle = "Next 7 days";
+    const limit = new Date(now); limit.setDate(limit.getDate()+7);
+    detailOccs = memberOccs.filter(o=>{ const d=new Date(o.occurs_at); return d>=now && d<=limit; });
+    detailTasks = memberTasks.filter(t=>{ if(!t.due_date) return false; const d=new Date(t.due_date); return d>=now && d<=limit; });
+  }
+  const detailHtml = (detailOccs.length+detailTasks.length===0)
+    ? `<div style="font-size:12px; color:var(--text-faint);">Nothing for ${memberId===CURRENT_MEMBER.id?"you":esc(memberName(memberId))} here.</div>`
+    : [
+        ...detailOccs.map(o=>{
+          const r = memberRituals.find(x=>x.id===o.ritual_id) || {};
+          return `<div class="occ-row"><span style="flex:1;">🗓 <b>${esc(r.title||"Ritual")}</b></span>
+            <span class="tag-pill" style="background:${o.status==='done'?'rgba(10,172,35,0.18)':o.status==='pending_validation'?'rgba(224,180,84,0.18)':'rgba(220,60,61,0.18)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--status-critical)'};">${o.status.replace('_',' ')}</span>
+            ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate</button>` : ""}</div>`;
+        }),
+        ...detailTasks.map(t=>{
+          const mineToAct = t.assigned_to === CURRENT_MEMBER.id;
+          return `<div class="occ-row"><span style="flex:1;">✅ <b>${esc(t.title)}</b> <span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span></span>
+            <span class="tag-pill" style="background:${t.status==='completed'?'rgba(10,172,35,0.18)':'rgba(224,180,84,0.18)'}; color:${t.status==='completed'?'var(--status-good)':'var(--gold-bright)'};">${t.status.replace('_',' ')}</span>
+            ${mineToAct && t.status==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderCalendar)">Start</button>` : ""}
+            ${mineToAct && t.status==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderCalendar(); })(event)"></label>` : ""}
+            ${t.status==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderCalendar)">Validate</button>` : ""}
+          </div>`;
+        })
+      ].join("");
+
+  // ---- rituals list (full, with Google Calendar sync) ----
   const freqLabel = { daily:"Daily", weekly:"Weekly", monthly:"Monthly", once:"One-off" };
   const dayLabel = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-  const rows = rituals.map(r=>{
+  const ritualRows = rituals.map(r=>{
     const mine = occs.filter(o=>o.ritual_id===r.id).slice(0,3);
     const cadence = freqLabel[r.frequency] + (r.frequency==="weekly" && r.day_of_week!=null ? " · "+dayLabel[r.day_of_week] : "") + (r.time_of_day ? " · "+r.time_of_day.slice(0,5) : "");
     const occHtml = mine.length ? mine.map(o=>`
       <div class="occ-row">
         <span class="tabular" style="color:var(--text-faint); width:84px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
         <span class="tag-pill" style="background:${o.status==='done'?'rgba(10,172,35,0.18)':o.status==='pending_validation'?'rgba(224,180,84,0.18)':'rgba(220,60,61,0.18)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--status-critical)'};">${o.status.replace('_',' ')}</span>
-        ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderMeetings)">Validate</button>` : ""}
+        ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate</button>` : ""}
       </div>`).join("") : `<div style="font-size:11px; color:var(--text-faint); padding:4px 0;">No occurrences logged yet.</div>`;
     const canSync = r.owner_id === CURRENT_MEMBER.id;
     return `<div class="card" style="margin-bottom:12px;">
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
         <div><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style=\"color:var(--status-good);\">synced to Calendar</span>':''}</div></div>
         <div style="display:flex; gap:6px;">
-          ${canSync ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderMeetings)">Sync to Google Calendar</button>` : ""}
-          <label class="btn-gold" style="cursor:pointer;">Submit report &amp; mark done<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); renderMeetings(); })(event)"></label>
+          ${canSync ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Google Calendar</button>` : ""}
+          <label class="btn-gold" style="cursor:pointer;">Submit report &amp; mark done<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); renderCalendar(); })(event)"></label>
         </div>
       </div>
       <div style="margin-top:8px;">${occHtml}</div>
     </div>`;
   }).join("") || `<div class="card">No rituals yet — add one below.</div>`;
-  el.innerHTML = pageHead("meetings") + `
-    <div class="card" style="margin-bottom:14px;">
-      <h3>Add a ritual</h3>
-      <div class="form-row">
-        <label>Title<input id="ritTitle" placeholder="e.g. Weekly O2O"></label>
-        <label>Frequency<select id="ritFreq"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="once">One-off</option></select></label>
-        <label>Day<select id="ritDay"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select></label>
-        <label>Time<input id="ritTime" type="time" value="10:00"></label>
-        <button class="btn-gold" id="ritAddBtn">Add ritual</button>
-      </div>
-      <div style="font-size:11px; color:var(--text-faint);">Each member adds their own rituals here. "Sync to Google Calendar" pushes it to your own Google Calendar with a 10-minute-before reminder — you'll need to have signed in recently for this to work (Google only shares the calendar token right after sign-in).</div>
-    </div>
-    ${rows}`;
-  document.getElementById("ritAddBtn").addEventListener("click", async ()=>{
-    const title = document.getElementById("ritTitle").value.trim();
-    if(!title) return;
-    await dbCreateRitual({
-      title, description:"", frequency: document.getElementById("ritFreq").value,
-      day_of_week: document.getElementById("ritDay").value, time_of_day: document.getElementById("ritTime").value
-    });
-    renderMeetings();
-  });
-}
 
-/* ---------- render: Missions & Tasks (real, DB-backed) ---------- */
-async function renderMissions(){
-  const el = document.getElementById("view-missions");
-  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("missions") + `<div class="card">Sign in to see tasks.</div>`; return; }
-  const tasks = await dbFetchTasks();
+  // ---- tasks kanban (full, with Google Calendar sync per task) ----
   const cols = [["todo","Not Started"],["in_progress","In Progress"],["pending_validation","Pending Validation"],["completed","Completed"]];
   const grouped = { todo:[], in_progress:[], pending_validation:[], completed:[] };
   tasks.forEach(t=> (grouped[t.status]||grouped.todo).push(t));
@@ -1358,31 +1404,94 @@ async function renderMissions(){
       const mineToAct = t.assigned_to === CURRENT_MEMBER.id;
       return `<div class="ktask">
         <div class="ttl">${esc(t.title)}</div>
-        <div class="meta"><span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span><span>${t.due_date||"no due date"}</span></div>
+        <div class="meta"><span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span><span>${t.due_date||"no due date"}${t.google_calendar_event_id?' · <span style=\"color:var(--status-good);\">synced</span>':''}</span></div>
         <div style="font-size:10px; color:var(--text-faint); margin-top:3px;">${esc(memberName(t.assigned_to))} <span class="tag-pill ${self?'tag-self':'tag-assigned'}">${self?'self-created':'assigned by '+esc(memberName(t.assigned_by))}</span></div>
         <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
-          ${mineToAct && key==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderMissions)">Start</button>` : ""}
-          ${mineToAct && key==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderMissions(); })(event)"></label>` : ""}
-          ${key==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderMissions)">Validate &amp; complete</button>` : ""}
+          ${mineToAct && key==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderCalendar)">Start</button>` : ""}
+          ${mineToAct && key==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderCalendar(); })(event)"></label>` : ""}
+          ${key==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderCalendar)">Validate &amp; complete</button>` : ""}
+          ${mineToAct && t.due_date && !t.google_calendar_event_id ? `<button class="btn-ghost" onclick="syncTaskToGoogleCalendar(${JSON.stringify(t).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Calendar</button>` : ""}
         </div>
       </div>`;
     }).join("");
     return `<div><div class="kcol-head" style="background:${color};">${esc(label)} · ${grouped[key].length}</div><div class="kcol-body">${items||'<div style="font-size:11px; color:var(--text-faint); padding:6px;">—</div>'}</div></div>`;
   }).join("");
-  const memberOptions = MEMBERS_CACHE.map(m=>`<option value="${m.id}" ${m.id===CURRENT_MEMBER.id?'selected':''}>${esc(m.full_name||m.email)}</option>`).join("");
-  el.innerHTML = pageHead("missions") + `
-    <div class="card" style="margin-bottom:14px;">
-      <h3>Add a task</h3>
-      <div class="form-row">
-        <label>Title<input id="taskTitle" placeholder="e.g. Finalize report"></label>
-        <label>Corner<select id="taskCorner"><option value="od">OD</option><option value="brand">Brand</option><option value="ops">OPS</option></select></label>
-        <label>Assign to<select id="taskAssignee">${memberOptions}</select></label>
-        <label>Due date<input id="taskDue" type="date"></label>
-        <button class="btn-gold" id="taskAddBtn">Add task</button>
-      </div>
-      <div style="font-size:11px; color:var(--text-faint);">Assign to yourself for a self-created task, or to a teammate (you'll show as "assigned by" you). Completing a task requires a submitted report, then validation by the corner head / MCP.</div>
+
+  // ---- recent reports (real, from the reports table) ----
+  const reportRows = reports.map(r=>`
+    <div class="occ-row">
+      <span style="flex:1;">📎 ${esc(r.file_name)}</span>
+      <span style="color:var(--text-faint); font-size:11px;">${esc(memberName(r.uploaded_by))} · ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
+      <span class="tag-pill" style="background:${r.validated_at?'rgba(10,172,35,0.18)':'rgba(224,180,84,0.18)'}; color:${r.validated_at?'var(--status-good)':'var(--gold-bright)'};">${r.validated_at?'validated':'pending validation'}</span>
+    </div>`).join("") || `<div style="font-size:12px; color:var(--text-faint);">No reports submitted yet.</div>`;
+
+  const googleConnected = !!sessionStorage.getItem("google_provider_token");
+
+  el.innerHTML = pageHead("calendar") + `
+    <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div style="font-size:12px; color:${googleConnected?'var(--status-good)':'var(--text-faint)'};">${googleConnected?'✓ Google Calendar connected for this session':'⚠ Google Calendar not connected — sync buttons below will fail until you reconnect'}</div>
+      <button class="btn-gold" id="gcalReconnectBtn">Reconnect Google Calendar</button>
     </div>
-    <div class="kanban">${kanban}</div>`;
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:10.5px; color:var(--text-faint); text-transform:uppercase;">Calendar for</label>
+          <select id="calMemberSelect">${memberOptions}</select>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn-ghost" id="calPrevBtn">‹</button>
+          <b style="min-width:140px; text-align:center;">${monthLabel}</b>
+          <button class="btn-ghost" id="calNextBtn">›</button>
+          <button class="btn-ghost" id="calTodayBtn">Today</button>
+        </div>
+      </div>
+      ${grid}
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <h3>${esc(detailTitle)}</h3>
+      ${detailHtml}
+    </div>
+    <div class="grid grid-2" style="margin-bottom:14px;">
+      <div class="card">
+        <h3>Add a ritual</h3>
+        <div class="form-row">
+          <label>Title<input id="ritTitle" placeholder="e.g. Weekly O2O"></label>
+          <label>Frequency<select id="ritFreq"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="once">One-off</option></select></label>
+          <label>Day<select id="ritDay"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select></label>
+          <label>Time<input id="ritTime" type="time" value="10:00"></label>
+          <button class="btn-gold" id="ritAddBtn">Add ritual</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Add a task</h3>
+        <div class="form-row">
+          <label>Title<input id="taskTitle" placeholder="e.g. Finalize report"></label>
+          <label>Corner<select id="taskCorner"><option value="od">OD</option><option value="brand">Brand</option><option value="ops">OPS</option></select></label>
+          <label>Assign to<select id="taskAssignee">${memberOptions}</select></label>
+          <label>Due date<input id="taskDue" type="date"></label>
+          <button class="btn-gold" id="taskAddBtn">Add task</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px;"><h3>My Rituals</h3>${ritualRows}</div>
+    <div class="card" style="margin-bottom:14px;"><h3>Tasks</h3><div class="kanban">${kanban}</div></div>
+    <div class="card"><h3>Recent reports</h3>${reportRows}</div>`;
+
+  document.getElementById("gcalReconnectBtn").addEventListener("click", reconnectGoogleCalendar);
+  document.getElementById("calMemberSelect").addEventListener("change", (e)=>{ CAL_STATE.memberId = e.target.value; CAL_STATE.selectedDay = null; renderCalendar(); });
+  document.getElementById("calPrevBtn").addEventListener("click", ()=>{ CAL_STATE.month--; if(CAL_STATE.month<0){ CAL_STATE.month=11; CAL_STATE.year--; } CAL_STATE.selectedDay=null; renderCalendar(); });
+  document.getElementById("calNextBtn").addEventListener("click", ()=>{ CAL_STATE.month++; if(CAL_STATE.month>11){ CAL_STATE.month=0; CAL_STATE.year++; } CAL_STATE.selectedDay=null; renderCalendar(); });
+  document.getElementById("calTodayBtn").addEventListener("click", ()=>{ CAL_STATE.year=now.getFullYear(); CAL_STATE.month=now.getMonth(); CAL_STATE.selectedDay=null; renderCalendar(); });
+  document.querySelectorAll(".cal-cell[data-day]").forEach(c=> c.addEventListener("click", ()=>{ CAL_STATE.selectedDay = (CAL_STATE.selectedDay===c.dataset.day) ? null : c.dataset.day; renderCalendar(); }));
+  document.getElementById("ritAddBtn").addEventListener("click", async ()=>{
+    const title = document.getElementById("ritTitle").value.trim();
+    if(!title) return;
+    await dbCreateRitual({
+      title, description:"", frequency: document.getElementById("ritFreq").value,
+      day_of_week: document.getElementById("ritDay").value, time_of_day: document.getElementById("ritTime").value
+    });
+    renderCalendar();
+  });
   document.getElementById("taskAddBtn").addEventListener("click", async ()=>{
     const title = document.getElementById("taskTitle").value.trim();
     if(!title) return;
@@ -1390,27 +1499,8 @@ async function renderMissions(){
       title, description:"", corner: document.getElementById("taskCorner").value,
       assigned_to: document.getElementById("taskAssignee").value, due_date: document.getElementById("taskDue").value
     });
-    renderMissions();
+    renderCalendar();
   });
-}
-
-/* ---------- render: Reports & Analytics ---------- */
-function renderReports(){
-  const el = document.getElementById("view-reports");
-  const corners = [["od","OD"],["brand","Brand"],["ops","OPS"]];
-  el.innerHTML = pageHead("reports") + `
-    <div class="card" style="margin-bottom:14px;">
-      <h3>MC HAKI — auto-compiled snapshot · ${SAMPLE.updated}</h3>
-      <div class="grid grid-3">
-        ${corners.map(([k,l])=>`<div class="stat-mini"><span class="num" style="color:${CORNER_COLOR[k]};">${DATA.corners[k].score}</span><span class="lbl">${l} Corner score</span></div>`).join("")}
-        <div class="stat-mini"><span class="num">${DATA.team.executionRate}%</span><span class="lbl">Task execution rate</span></div>
-        <div class="stat-mini"><span class="num">${DATA.org.activeLCs}</span><span class="lbl">Active LCs</span></div>
-        <div class="stat-mini"><span class="num" style="color:var(--status-critical);">${DATA.org.atRisk}</span><span class="lbl">At-risk LCs</span></div>
-      </div>
-    </div>
-    <div class="card placeholder-card"><h3>Still being charted</h3><ul class="module-list">
-      <li>🗺️ <span><b>Custom analytics</b> — filter by corner, product, LC, or member</span></li>
-    </ul></div>`;
 }
 
 function renderMembers(){
@@ -1476,7 +1566,7 @@ function renderSettings(el){
 }
 
 /* ---------- router ---------- */
-const ROUTES = ["overview","od","brand","ops","national","members","lcs","meetings","missions","reports","settings"];
+const ROUTES = ["overview","od","brand","ops","national","members","calendar","settings"];
 function navigate(route){
   if(!ROUTES.includes(route)) route = "overview";
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
@@ -1495,7 +1585,7 @@ function renderAll(){
   renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderOrgHealth();
   renderAlerts(); renderLcHealthMini(); renderCrewBar(); renderDayCounter();
   renderMembers();
-  renderOD(); renderBrand(); renderOPS(); renderLCs(); renderMeetings(); renderMissions(); renderReports();
+  renderOD(); renderBrand(); renderOPS(); renderCalendar();
   renderSettings(document.getElementById("view-settings"));
   navigate(location.hash ? location.hash.slice(1) : "overview");
 }
