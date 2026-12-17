@@ -6,32 +6,35 @@
 <title>HAKI — The Grand Line | MC Command Center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rye&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     color-scheme: dark;
-    --ink-navy-0:#061522; --ink-navy-1:#0b2238; --ink-navy-2:#123150; --ink-navy-3:#1b4268;
-    --parchment:#f3e6c6; --parchment-dim:#cdbd98;
-    --gold:#e0b454; --gold-bright:#f2cd7a; --gold-dim:#8a6a2c;
-    --series-od:#00b894; --series-brand:#f47230; --series-ops:#257de0;
-    --status-good:#0aac23; --status-warning:#fbb315; --status-serious:#f18a59; --status-critical:#dc3c3d;
-    --text-primary:#f3e6c6; --text-secondary:#a8b4c2; --text-faint:#6f8098;
-    --surface-card: rgba(18,49,80,0.72); --surface-card-hi: rgba(27,66,104,0.85);
-    --hairline: rgba(224,180,84,0.22);
+    /* Gen Z skin — variable names kept so every existing component re-skins */
+    --ink-navy-0:#0b0918; --ink-navy-1:#13102b; --ink-navy-2:#1c1840; --ink-navy-3:#2b2560;
+    --parchment:#f7f5ff; --parchment-dim:#d9d4f5;
+    --gold:#ffd23f; --gold-bright:#ffe066; --gold-dim:#ff8a3d;
+    --accent-pink:#ff5d8f; --accent-lime:#b8f25c; --accent-cyan:#4de1ff;
+    --series-od:#2ee6a6; --series-brand:#ff5d8f; --series-ops:#4d9fff;
+    --status-good:#2ee6a6; --status-warning:#ffd23f; --status-serious:#ff9a5c; --status-critical:#ff4d6d;
+    --text-primary:#f7f5ff; --text-secondary:#bdb7e0; --text-faint:#7f79ab;
+    --surface-card: rgba(30,25,68,0.62); --surface-card-hi: rgba(43,37,96,0.88);
+    --hairline: rgba(255,255,255,0.09);
+    --radius: 20px;
     font-size:16px;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--ink-navy-0);color:var(--text-primary);font-family:'Inter',system-ui,sans-serif;}
+  html,body{margin:0;padding:0;background:var(--ink-navy-0);color:var(--text-primary);font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
   body{
     background-image:
-      radial-gradient(ellipse 900px 600px at 15% -10%, rgba(27,66,104,0.55), transparent 60%),
-      radial-gradient(ellipse 700px 500px at 110% 10%, rgba(224,180,84,0.08), transparent 60%),
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, transparent 1px, transparent 3px);
+      radial-gradient(ellipse 700px 500px at 8% -5%, rgba(124,77,255,0.35), transparent 60%),
+      radial-gradient(ellipse 600px 480px at 105% 5%, rgba(255,93,143,0.18), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 60% 120%, rgba(77,225,255,0.10), transparent 60%);
+    background-attachment:fixed;
     min-height:100vh;
   }
-  h1,h2,h3,.display{font-family:'Cinzel',serif; letter-spacing:0.02em;}
+  h1,h2,h3,.display{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif; letter-spacing:-0.01em;}
   ::-webkit-scrollbar{width:10px;height:10px;}
   ::-webkit-scrollbar-thumb{background:var(--ink-navy-3); border-radius:6px;}
   ::-webkit-scrollbar-track{background:transparent;}
@@ -119,7 +122,7 @@
     position:relative; overflow:hidden;
   }
   .card::before{content:""; position:absolute; inset:0 0 auto 0; height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); opacity:0.5;}
-  .card h3{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); margin:0 0 10px; font-family:'Inter',sans-serif; font-weight:700;}
+  .card h3{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); margin:0 0 10px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800;}
 
   .kpi-card .kpi-top{display:flex; justify-content:space-between; align-items:flex-start;}
   .kpi-value{font-size:26px; font-weight:800; color:var(--parchment); line-height:1;}
@@ -185,7 +188,7 @@
   .dim-cell .v{font-size:13px; font-weight:800; color:var(--parchment); display:block;}
   .lc-card{background:rgba(255,255,255,0.03); border-radius:12px; padding:14px;}
   .lc-card-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
-  .lc-card-top .nm{font-size:14px; font-weight:800; color:var(--parchment); font-family:'Cinzel',serif;}
+  
   .funnel-row{display:grid; grid-template-columns:60px 1fr; gap:10px; align-items:center; padding:7px 0;}
   .funnel-stages{display:flex; gap:3px; flex:1;}
   .funnel-stage{flex:1; text-align:center; border-radius:5px; padding:5px 2px; font-size:10.5px; font-weight:700; color:var(--ink-navy-0);}
@@ -218,6 +221,104 @@
   .cal-chip{font-size:9px; padding:1.5px 4px; border-radius:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .cal-chip-more{font-size:9px; color:var(--text-faint);}
   @media (max-width:800px){.cal-cell{min-height:44px;} .cal-chip{display:none;} .cal-daynum{font-size:11px;}}
+
+  /* ================= Gen Z skin ================= */
+  .sidebar{background:rgba(13,11,30,0.78); backdrop-filter:blur(14px); border-right:1px solid var(--hairline);}
+  .brand{border-bottom:none; padding-bottom:20px;}
+  .logo-slot{width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--gold-dim),var(--gold)); flex:none; overflow:hidden; box-shadow:0 6px 20px rgba(255,138,61,0.35);}
+  .logo-slot img{width:100%; height:100%; object-fit:contain;}
+  .brand .wordmark{font-family:'Bricolage Grotesque',sans-serif; font-size:24px; font-weight:800; color:var(--parchment); letter-spacing:-0.02em;}
+  .brand .tagline{font-style:normal; font-size:10.5px; color:var(--text-faint);}
+  .navitem{border-radius:14px; padding:10px 12px; font-weight:600; transition:background .15s, transform .15s;}
+  .navitem:hover{background:rgba(255,255,255,0.06); transform:translateX(2px);}
+  .navitem.active{background:linear-gradient(90deg,rgba(255,138,61,0.22),rgba(255,210,63,0.12)); border-color:rgba(255,210,63,0.35); color:var(--gold-bright);}
+  .main{padding:24px 32px 60px;}
+  .card{border-radius:var(--radius); border:1px solid var(--hairline); backdrop-filter:blur(10px); transition:transform .15s, border-color .15s;}
+  .card:hover{border-color:rgba(255,255,255,0.16);}
+  .card::before{height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent); opacity:1;}
+  .page-head h1{font-size:30px; font-weight:800; letter-spacing:-0.02em;}
+  .page-head p{font-size:13.5px;}
+  .kpi-value{font-family:'Bricolage Grotesque',sans-serif; font-size:32px; letter-spacing:-0.02em;}
+  .btn-gold{border-radius:999px; padding:9px 18px; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); color:#1a1033; font-weight:800; box-shadow:0 6px 18px rgba(255,138,61,0.28); transition:transform .12s, box-shadow .12s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;}
+  .btn-gold:hover{transform:translateY(-1px); box-shadow:0 10px 24px rgba(255,138,61,0.4);}
+  .btn-ghost{border-radius:999px;}
+  .form-row input, .form-row select, .field{padding:9px 12px; border-radius:12px; border:1px solid var(--hairline); background:rgba(255,255,255,0.05); color:var(--text-primary); font-family:inherit; font-size:13px;}
+  .form-row input:focus, .form-row select:focus, .field:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,210,63,0.15);}
+  select option{background:var(--ink-navy-1);}
+  .bar-track{height:10px; border-radius:999px;}
+  .bar-fill{border-radius:999px; background:linear-gradient(90deg,var(--accent-pink),var(--gold-dim),var(--gold));}
+  .profile-chip{border-radius:999px; padding:6px 16px 6px 6px;}
+  .avatar{background:linear-gradient(135deg,var(--accent-pink),var(--gold-dim)); color:#1a1033; border:none;}
+  .data-note{border-radius:999px;}
+  footer.note{border-top:1px solid var(--hairline);}
+
+  /* hero */
+  .hero{display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:14px;
+    background:linear-gradient(120deg, rgba(124,77,255,0.35), rgba(255,93,143,0.22) 55%, rgba(255,210,63,0.18));}
+  .hero-kicker{font-size:13px; font-weight:700; color:var(--parchment-dim);}
+  .hero-title{font-family:'Bricolage Grotesque',sans-serif; font-size:30px; font-weight:800; letter-spacing:-0.02em; margin:2px 0 4px;}
+  .hero-title .bounty-num{background:linear-gradient(90deg,var(--gold),var(--gold-dim)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero-sub{font-size:12.5px; color:var(--text-secondary); display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,0.08); font-size:11.5px; font-weight:700; color:var(--parchment);}
+
+  /* wanted posters (original design — no licensed artwork) */
+  .posters{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px;}
+  .wanted{position:relative; background:#f1dfb6; background-image:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.35), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(120,72,20,0.22), transparent 55%);
+    color:#3b2410; border-radius:6px; padding:16px 14px 14px; text-align:center; box-shadow:0 14px 30px rgba(0,0,0,0.45); transform:rotate(var(--tilt,0deg)); transition:transform .2s;}
+  .wanted:hover{transform:rotate(0deg) translateY(-4px) scale(1.02);}
+  .wanted::after{content:""; position:absolute; inset:6px; border:2px solid rgba(59,36,16,0.35); border-radius:3px; pointer-events:none;}
+  .w-rank{position:absolute; top:-10px; left:-10px; width:36px; height:36px; border-radius:50%; background:var(--accent-pink); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4); z-index:2;}
+  .w-rank.r1{background:linear-gradient(135deg,var(--gold),var(--gold-dim)); color:#1a1033;}
+  .w-title{font-family:'Rye',serif; font-size:34px; line-height:1; letter-spacing:0.04em;}
+  .w-photo{margin:10px auto 8px; width:120px; height:120px; border:3px solid #3b2410; background:linear-gradient(160deg, var(--c,#8a6a2c), #3b2410); display:flex; align-items:center; justify-content:center;
+    font-family:'Bricolage Grotesque',sans-serif; font-size:40px; font-weight:800; color:#f1dfb6; filter:sepia(0.25);}
+  .w-doa{font-family:'Rye',serif; font-size:13px; letter-spacing:0.08em;}
+  .w-name{font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:17px; text-transform:uppercase; letter-spacing:0.02em; margin-top:4px; line-height:1.15;}
+  .w-bounty{font-family:'Rye',serif; font-size:20px; margin-top:2px;}
+  .w-meta{font-size:11px; font-weight:700; margin-top:6px; opacity:0.85;}
+  .w-stats{display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .w-stats span{background:rgba(59,36,16,0.1); border-radius:999px; padding:2px 8px; font-size:10.5px; font-weight:800;}
+  .w-corner{margin-top:8px; position:relative; z-index:1;}
+  .w-corner select{font-family:inherit; font-size:11px; font-weight:700; border-radius:999px; padding:3px 8px; border:1px solid rgba(59,36,16,0.4); background:#f7ecd0; color:#3b2410;}
+  .w-you{position:absolute; top:8px; right:10px; font-size:10px; font-weight:800; background:#3b2410; color:#f1dfb6; padding:1px 7px; border-radius:999px; z-index:2;}
+  .corner-war{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px;}
+  @media (max-width:900px){.corner-war{grid-template-columns:1fr;}}
+  .cw-card{border-radius:var(--radius); padding:16px 18px; border:1px solid var(--hairline); background:var(--surface-card); position:relative; overflow:hidden;}
+  .cw-card .cw-name{font-family:'Bricolage Grotesque',sans-serif; font-size:20px; font-weight:800;}
+  .cw-card .cw-bounty{font-family:'Bricolage Grotesque',sans-serif; font-size:26px; font-weight:800; margin-top:4px;}
+  .cw-card .cw-sub{font-size:11.5px; color:var(--text-secondary);}
+  .cw-crown{position:absolute; top:10px; right:14px; font-size:22px;}
+
+  /* daily tasks */
+  .day-nav{display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
+  .day-nav .day-label{font-family:'Bricolage Grotesque',sans-serif; font-size:20px; font-weight:800; flex:1; min-width:140px;}
+  .add-task{display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
+  .add-task .field{flex:1; min-width:160px;}
+  .task-item{border:1px solid var(--hairline); border-radius:16px; padding:10px 12px; margin-bottom:8px; background:rgba(255,255,255,0.03); transition:background .15s;}
+  .task-item.done{background:rgba(46,230,166,0.07); border-color:rgba(46,230,166,0.25);}
+  .task-row{display:flex; align-items:center; gap:10px;}
+  .tick{width:24px; height:24px; border-radius:8px; border:2px solid var(--text-faint); background:transparent; cursor:pointer; flex:none; display:flex; align-items:center; justify-content:center; color:#1a1033; font-weight:900; font-size:14px; padding:0;}
+  .tick:hover{border-color:var(--gold);}
+  .tick.on{background:var(--status-good); border-color:var(--status-good);}
+  .task-title{flex:1; font-size:13.5px; font-weight:600;}
+  .task-item.done .task-title{text-decoration:line-through; text-decoration-color:rgba(255,255,255,0.35); color:var(--text-secondary);}
+  .task-x{background:none; border:none; color:var(--text-faint); cursor:pointer; font-size:16px; padding:0 4px;}
+  .task-x:hover{color:var(--status-critical);}
+  .task-report{margin-top:8px; font-size:12px; color:var(--text-secondary); padding:8px 10px; border-radius:12px; background:rgba(255,255,255,0.04); white-space:pre-wrap;}
+  .report-box{margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+  .report-box textarea{min-height:70px; resize:vertical; padding:10px 12px; border-radius:12px; border:1px solid var(--hairline); background:rgba(255,255,255,0.05); color:var(--text-primary); font-family:inherit; font-size:13px;}
+  .report-box textarea:focus{outline:none; border-color:var(--gold);}
+  .report-actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .file-pick{font-size:11.5px; color:var(--text-secondary); cursor:pointer; border:1px dashed var(--hairline); padding:6px 12px; border-radius:999px;}
+  .log-row{display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--hairline); align-items:flex-start;}
+  .log-row:last-child{border-bottom:none;}
+  .log-row .avatar{width:30px; height:30px; font-size:11px; flex:none;}
+
+  /* toast + confetti */
+  #toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(30px); opacity:0; z-index:2000; background:var(--surface-card-hi); border:1px solid rgba(255,210,63,0.4); color:var(--parchment); padding:12px 20px; border-radius:999px; font-weight:800; font-size:13.5px; box-shadow:0 12px 30px rgba(0,0,0,0.5); transition:all .25s; pointer-events:none;}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .confetti{position:fixed; top:-12px; width:9px; height:14px; z-index:1999; pointer-events:none; border-radius:2px; animation:confetti-fall var(--d,1.6s) ease-in forwards;}
+  @keyframes confetti-fall{to{transform:translate(var(--x,0), 105vh) rotate(var(--r,540deg)); opacity:0.9;}}
 </style>
 </head>
 <body>
@@ -237,7 +338,8 @@
 
   <nav class="sidebar">
     <div class="brand">
-      <svg width="30" height="30" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="21" stroke="#e0b454" stroke-width="2"/><path d="M24 6v8M24 34v8M6 24h8M34 24h8M11 11l5.5 5.5M31.5 31.5L37 37M37 11l-5.5 5.5M16.5 31.5L11 37" stroke="#e0b454" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="24" r="4.5" fill="#e0b454"/></svg>
+      <!-- MC logo slot: drop the MC HAKI logo file in the repo as mc-logo.png and it replaces the fallback mark automatically -->
+      <div class="logo-slot" id="logoSlot"><img src="mc-logo.png" alt="MC HAKI" onerror="this.remove(); document.getElementById('logoSlot').insertAdjacentHTML('beforeend','<svg width=26 height=26 viewBox=&quot;0 0 48 48&quot; fill=none><circle cx=24 cy=24 r=20 stroke=#1a1033 stroke-width=3.5 /><path d=&quot;M24 8v8M24 32v8M8 24h8M32 24h8&quot; stroke=#1a1033 stroke-width=3.5 stroke-linecap=round /><circle cx=24 cy=24 r=5 fill=#1a1033 /></svg>')"></div>
       <div><div class="wordmark">HAKI</div><div class="tagline">Dream Beyond Limits.<br>Lead Beyond Fear.</div></div>
     </div>
     <ul class="navlist" id="navlist">
@@ -245,9 +347,8 @@
       <li class="navitem" data-route="od"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M12 17v4M5 7l3 3M16 14l3 3M5 17l3-3M16 10l3-3"/><circle cx="12" cy="12" r="3"/></svg>OD Corner</li>
       <li class="navitem" data-route="brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10v4l5 2V8l-5 2Z"/><path d="M8 8l12-4v16L8 16"/></svg>Brand Corner</li>
       <li class="navitem" data-route="ops"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>OPS Corner</li>
-      <li class="navitem" data-route="national"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V7l6-3 6 3 4-2v12l-4 2-6-3-6 3Z"/></svg>National Performance</li>
-      <li class="navitem" data-route="members"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="8" r="2.4"/><path d="M15.5 14.3c2.6.3 4.5 2.7 4.5 5.7"/></svg>MC Members</li>
-      <li class="navitem" data-route="calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</li>
+      <li class="navitem" data-route="members"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="18" cy="8" r="2.4"/><path d="M15.5 14.3c2.6.3 4.5 2.7 4.5 5.7"/></svg>Most Wanted</li>
+      <li class="navitem" data-route="calendar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>My Day</li>
       <li class="navitem" data-route="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.2-1.6l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.8-1.6L13.3 2h-2.6l-.4 2.8a7 7 0 0 0-2.8 1.6l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .5 0 1 .2 1.6l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.8 1.6l.4 2.8h2.6l.4-2.8a7 7 0 0 0 2.8-1.6l2.3.9 2-3.4-2-1.5c.2-.6.2-1 .2-1.6Z"/></svg>Settings</li>
     </ul>
     <div class="nav-group-label">Voyage status</div>
@@ -271,47 +372,28 @@
     <section class="view active" id="view-overview">
       <div class="page-head">
         <h1>⚓ Grand Line Overview</h1>
-        <p>The MCP Command Center — the whole crew's position on the map, in one glance.</p>
-        <span class="data-note" id="dataNote">⚠ Sample data — EXPA live sync not yet connected</span>
+        <p>Where the whole crew stands right now. Every number below comes from real data: EXPA, the Brand Corner pipeline and the tasks you all tick off.</p>
+        <span class="data-note" id="dataNote">Loading live data…</span>
       </div>
+
+      <div class="card hero" id="heroCard"></div>
 
       <div class="grid grid-4" id="kpiGrid"></div>
 
       <div class="grid grid-3" style="margin-top:14px;">
         <div class="card">
-          <h3>Corner performance</h3>
+          <h3>⚔️ Corner war — tasks finished</h3>
           <div id="cornerLeaderboard"></div>
         </div>
         <div class="card">
-          <h3>Team execution</h3>
+          <h3>⚡ Team execution</h3>
           <div class="grid grid-2" style="gap:10px;" id="teamStats"></div>
         </div>
         <div class="card">
-          <h3>Organizational health</h3>
-          <div class="grid grid-2" style="gap:10px;" id="orgHealth"></div>
+          <h3>🏴‍☠️ Most wanted</h3>
+          <div id="mostWanted"></div>
         </div>
       </div>
-
-      <div class="grid grid-2" style="margin-top:14px; grid-template-columns:1.3fr 1fr;">
-        <div class="card">
-          <h3>Alerts & risks</h3>
-          <div id="alertsList"></div>
-        </div>
-        <div class="card">
-          <h3>LC health map</h3>
-          <div id="lcHealthMini"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- NATIONAL PERFORMANCE -->
-    <section class="view" id="view-national">
-      <div class="page-head">
-        <h1>🗺️ National Performance</h1>
-        <p>The four strategic indicators MC HAKI is sailing toward, with monthly evolution and ownership.</p>
-        <span class="data-note">⚠ Sample data — EXPA live sync not yet connected</span>
-      </div>
-      <div class="grid grid-2" id="nationalDeepDive"></div>
     </section>
 
     <!-- CORNER PLACEHOLDERS -->
@@ -322,6 +404,7 @@
     <section class="view" id="view-calendar"></section>
     <section class="view" id="view-settings"></section>
 
+    <div id="toast"></div>
     <footer class="note">MC HAKI · The Grand Line · built for AIESEC in Morocco's MC. Original iconography only — no licensed artwork.</footer>
   </main>
 </div>
@@ -777,37 +860,17 @@ async function validateTask(taskId){
 
 /* ============== SAMPLE DATA (shown until EXPA is wired and enabled) ============== */
 const SAMPLE = {
-  updated: "2026-12-15",
+  // Targets are the MC's real goals. APDs & Sign-ups are overwritten live from
+  // EXPA (Essence); Partners & Revenue are computed from the Brand Corner
+  // pipeline in loadGame(). Corner scores, execution, alerts and bounties are
+  // all computed from real tasks — there is no sample data left here.
+  updated: null,
   national: {
-    exchange: { label:"APDs", unit:"", current:204, target:1500, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:30},{m:"Sep",v:70},{m:"Oct",v:120},{m:"Nov",v:168},{m:"Dec",v:204} ] },
-    sus: { label:"Sign-ups", unit:"", current:7656, target:50000, corner:"OPS", owner:"Wadie", monthly:[ {m:"Aug",v:1200},{m:"Sep",v:2900},{m:"Oct",v:4500},{m:"Nov",v:6200},{m:"Dec",v:7656} ] },
-    partners: { label:"Business partners", unit:"", current:4, target:10, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:1},{m:"Oct",v:2},{m:"Nov",v:3},{m:"Dec",v:4} ] },
-    revenue: { label:"Partnership revenue", unit:" MAD", current:180000, target:1000000, corner:"Brand", owner:"Nizar", monthly:[ {m:"Aug",v:0},{m:"Sep",v:25000},{m:"Oct",v:70000},{m:"Nov",v:130000},{m:"Dec",v:180000} ] }
-  },
-  corners: { od:{score:71}, brand:{score:64}, ops:{score:78} },
-  team: { executionRate:79, completed:182, overdue:23, blocked:7 },
-  org: { activeLCs:9, atRisk:2, coachingCompletion:65, ritualCompletion:72,
-    lcHealth:[ {name:"Rabat", score:88},{name:"Casablanca", score:81},{name:"Marrakech", score:74},{name:"Agadir", score:69},{name:"Tangier", score:52},{name:"El Jadida", score:46} ] },
-  alerts: [
-    {level:"critical", title:"LC El Jadida — retention below configured target", meta:"OD Corner · follow-up overdue 6 days"},
-    {level:"serious", title:"oGV product — no realized exchange in 2 weeks", meta:"OPS Corner · Mouhamed Lachhab"},
-    {level:"warning", title:"3 partnership prospects with no contact in 10+ days", meta:"Brand Corner · BD pipeline · Nizar"},
-    {level:"warning", title:"2 coaching sessions overdue this month", meta:"OD Corner · coaching tracker"},
-    {level:"good", title:"KICKOFF 26 ritual execution at 100% this week", meta:"All corners"}
-  ],
-  members: [
-    {name:"Oualid Mejdoubi", role:"OD Head · MCVP OD&TM", corner:"od", xp:72, bounty:"320,000"},
-    {name:"Salah Eddine Ait Moussa", role:"OD Manager", corner:"od", xp:58, bounty:"210,000"},
-    {name:"Meryem Ahjir", role:"TM Manager", corner:"od", xp:54, bounty:"195,000"},
-    {name:"Othman", role:"Brand & Finance Head", corner:"brand", xp:66, bounty:"275,000"},
-    {name:"Ikhlass Choukri", role:"MKT Manager", corner:"brand", xp:61, bounty:"230,000"},
-    {name:"Nizar Bouajaji", role:"BD Manager", corner:"brand", xp:49, bounty:"170,000"},
-    {name:"Amine Hardi", role:"DM Manager", corner:"brand", xp:45, bounty:"150,000"},
-    {name:"Wadie", role:"OPS Head", corner:"ops", xp:80, bounty:"340,000"},
-    {name:"Imen", role:"OPS oversight", corner:"ops", xp:57, bounty:"205,000"},
-    {name:"Mouhamed Lachhab", role:"oGV Manager", corner:"ops", xp:52, bounty:"190,000"},
-    {name:"Mouhamed Kahri", role:"oGT Manager", corner:"ops", xp:50, bounty:"180,000"}
-  ]
+    exchange: { label:"APDs", unit:"", current:0, target:1500, corner:"OPS", owner:"Wadie" },
+    sus: { label:"Sign-ups", unit:"", current:0, target:50000, corner:"OPS", owner:"Wadie" },
+    partners: { label:"Business partners", unit:"", current:0, target:10, corner:"Brand", owner:"Nizar" },
+    revenue: { label:"Partnership revenue", unit:" MAD", current:0, target:1000000, corner:"Brand", owner:"Nizar" }
+  }
 };
 
 // All former DETAIL sample data (LC health/dims, sample rituals, sample
@@ -823,133 +886,178 @@ const initials = name => name.split(" ").filter(Boolean).slice(0,2).map(w=>w[0])
 
 let DATA = SAMPLE; // replaced with live EXPA data if fetchExpaData() succeeds
 
+/* ======================================================================
+   GAME ENGINE — every bounty, corner score and execution number is
+   computed from real rows (tasks, members, brand pipeline). Nothing here
+   is invented.
+   Bounty = ฿1,000,000 per task completed + ฿100,000 per execution-rate point
+   (so a 100% execution rate is worth an extra ฿10,000,000).
+   ====================================================================== */
+const BOUNTY_PER_TASK = 1000000, BOUNTY_PER_EXEC_POINT = 100000;
+const CORNERS = [["od","OD"],["brand","Brand"],["ops","OPS"]];
+const RANK_TITLES = [[0,"Cabin Boy"],[5e6,"Deckhand"],[15e6,"Navigator"],[30e6,"First Mate"],[60e6,"Captain"],[100e6,"Emperor of the Sea"]];
+const rankTitle = b => RANK_TITLES.filter(([min])=>b>=min).pop()[1];
+const localKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const todayKey = () => localKey(new Date());
+const fmtB = n => "฿ " + Number(n||0).toLocaleString("en-US");
+const roleLabel = r => r==="mcp" ? "MCP" : r==="corner_head" ? "Corner Head" : "Member";
+const firstName = m => { const n = (m && (m.full_name||m.email)) || ""; const w = n.split(/[ @.]/)[0]; return w ? w[0].toUpperCase()+w.slice(1).toLowerCase() : "pirate"; };
+
+let GAME = null;
+let TASKS_CACHE = [];
+
+function computeGame(tasks, members, pipeline){
+  const today = todayKey();
+  const isDone = t => t.status === "completed";
+  const counts = t => isDone(t) || (t.due_date && t.due_date <= today); // future tasks don't count against you
+  const stats = list => {
+    const done = list.filter(isDone).length;
+    const due = list.filter(counts).length;
+    const overdue = list.filter(t=>!isDone(t) && t.due_date && t.due_date < today).length;
+    const open = list.filter(t=>!isDone(t)).length;
+    const rate = due ? Math.round(100*done/due) : null;
+    return { done, due, overdue, open, total:list.length, rate };
+  };
+  const streakOf = list => {
+    const days = new Set(list.filter(isDone).map(t=> t.completed_at ? localKey(new Date(t.completed_at)) : t.due_date).filter(Boolean));
+    const d = new Date(); if(!days.has(localKey(d))) d.setDate(d.getDate()-1);
+    let n = 0; while(days.has(localKey(d))){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  };
+  const memberStats = members.map(m=>{
+    const mine = tasks.filter(t=>t.assigned_to===m.id);
+    const st = stats(mine);
+    const bounty = st.done*BOUNTY_PER_TASK + (st.rate||0)*BOUNTY_PER_EXEC_POINT;
+    const todays = mine.filter(t=>t.due_date===today);
+    return { ...m, ...st, bounty, title: rankTitle(bounty), streak: streakOf(mine),
+      todayDone: todays.filter(isDone).length, todayTotal: todays.length };
+  }).sort((a,b)=> b.bounty-a.bounty || (a.full_name||"").localeCompare(b.full_name||""));
+  memberStats.forEach((m,i)=> m.rank = i+1);
+
+  const corners = CORNERS.map(([key,label])=>{
+    const st = stats(tasks.filter(t=>(t.corner||"")===key));
+    const crew = memberStats.filter(m=>m.corner===key);
+    return { key, label, ...st, bounty: crew.reduce((a,m)=>a+m.bounty,0), crew: crew.length };
+  }).sort((a,b)=> b.done-a.done || (b.rate||0)-(a.rate||0));
+
+  const partnersSigned = pipeline.filter(p=>p.stage>=9).length;
+  const collected = pipeline.filter(p=>p.stage>=11).reduce((a,p)=>a+Number(p.value||0),0);
+  return { team: stats(tasks), members: memberStats, corners, partnersSigned, collected,
+    me: memberStats.find(m=>m.id===(CURRENT_MEMBER&&CURRENT_MEMBER.id)) };
+}
+
+async function loadGame(){
+  const [{ data: tasks }, { data: members }, { data: pipeline }] = await Promise.all([
+    sb.from("tasks").select("*"), sb.from("members").select("*").order("full_name"), sb.from("brand_partners_pipeline").select("*")
+  ]);
+  TASKS_CACHE = tasks || [];
+  if(members) MEMBERS_CACHE = members;
+  GAME = computeGame(TASKS_CACHE, MEMBERS_CACHE, pipeline || []);
+  // Business partners & partnership revenue now come straight from the Brand Corner pipeline.
+  DATA.national.partners.current = GAME.partnersSigned; DATA.national.partners.live = true; DATA.national.partners.source = "Brand Corner";
+  DATA.national.revenue.current = GAME.collected; DATA.national.revenue.live = true; DATA.national.revenue.source = "Brand Corner";
+  return GAME;
+}
+function renderOverviewParts(){ renderHero(); renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderMostWanted(); renderCrewBar(); }
+async function refreshGame(){ await loadGame(); renderOverviewParts(); renderMembers(); }
+
+/* ---------- toast + confetti ---------- */
+function toast(msg){ const t=document.getElementById("toast"); if(!t) return; t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"), 2600); }
+function confetti(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors=["#ffd23f","#ff8a3d","#ff5d8f","#2ee6a6","#4d9fff","#b8f25c"];
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.style.left=Math.random()*100+"vw"; c.style.background=colors[i%colors.length];
+    c.style.setProperty("--x",(Math.random()*200-100)+"px"); c.style.setProperty("--r",(Math.random()*900)+"deg"); c.style.setProperty("--d",(1.2+Math.random()*1.2)+"s");
+    c.style.animationDelay=(Math.random()*0.25)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(), 3000);
+  }
+}
+
 /* ---------- render: overview ---------- */
+function renderHero(){
+  const el = document.getElementById("heroCard"); if(!el || !GAME) return;
+  const me = GAME.me || { bounty:0, title:rankTitle(0), streak:0, todayDone:0, todayTotal:0, rank:"—" };
+  el.innerHTML = `
+    <div>
+      <div class="hero-kicker">Yo ${esc(firstName(CURRENT_MEMBER))} 👋 ready to lock in?</div>
+      <div class="hero-title">Your bounty: <span class="bounty-num tabular">${fmtB(me.bounty)}</span></div>
+      <div class="hero-sub">
+        <span class="chip">🏅 ${esc(me.title)}</span>
+        <span class="chip">#${me.rank} on the wanted board</span>
+        <span class="chip">🔥 ${me.streak}-day streak</span>
+        <span class="chip">✅ ${me.todayDone}/${me.todayTotal} done today</span>
+      </div>
+    </div>
+    <a class="btn-gold" href="#calendar">${me.todayTotal ? "Finish today's tasks →" : "Add today's tasks →"}</a>`;
+}
+
 function renderKpis(){
   const order = ["exchange","sus","partners","revenue"];
   document.getElementById("kpiGrid").innerHTML = order.map(k=>{
     const d = DATA.national[k];
     const pct = Math.min(100, Math.round((d.current/d.target)*100));
     const tagClass = d.corner==="OD"?"tag-od":d.corner==="OPS"?"tag-ops":"tag-brand";
+    const src = d.source ? `from ${esc(d.source)}` : (d.asOf ? `as of ${esc(d.asOf)}` : "");
     return `<div class="card kpi-card">
       <div class="kpi-top"><h3 style="margin:0;">${esc(d.label)}</h3><span class="corner-tag ${tagClass}">${esc(d.corner)}</span></div>
-      <div class="kpi-value tabular">${fmt(d.current)}${esc(d.unit)}</div>
+      <div class="kpi-value tabular" style="margin-top:8px;">${fmt(d.current)}${esc(d.unit)}</div>
       <div class="kpi-target tabular">of ${fmt(d.target)}${esc(d.unit)} target · owner ${esc(d.owner)}</div>
-      <div class="bar-track" style="margin-top:9px;"><div class="bar-fill" style="width:${pct}%; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));"></div></div>
-      <div class="kpi-pct" style="margin-top:5px; color:var(--gold-bright);">${pct}% reached${d.live ? ` <span style="color:var(--status-good); font-weight:700;">· ✓ live${d.asOf?`, as of ${d.asOf}`:""}</span>` : ` <span style="color:var(--text-faint); font-weight:500;">· sample</span>`}</div>
+      <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" style="width:${pct}%;"></div></div>
+      <div class="kpi-pct" style="margin-top:6px; color:var(--gold-bright);">${pct}%${d.live ? ` <span style="color:var(--status-good); font-weight:700;">· ✓ live ${src}</span>` : ` <span style="color:var(--text-faint); font-weight:500;">· waiting on data</span>`}</div>
     </div>`;
   }).join("");
 }
 
 function renderCornerLeaderboard(){
-  const rows = [["OD","od",DATA.corners.od.score],["Brand","brand",DATA.corners.brand.score],["OPS","ops",DATA.corners.ops.score]]
-    .sort((a,b)=>b[2]-a[2]);
-  document.getElementById("cornerLeaderboard").innerHTML = rows.map(([label,key,score])=>`
+  if(!GAME) return;
+  const max = Math.max(1, ...GAME.corners.map(c=>c.done));
+  const medals = ["🥇","🥈","🥉"];
+  const anyTasks = GAME.corners.some(c=>c.total);
+  document.getElementById("cornerLeaderboard").innerHTML = GAME.corners.map((c,i)=>`
     <div class="leaderboard-row">
-      <div class="lb-name" style="color:${CORNER_COLOR[key]}">${label}</div>
-      <div class="lb-track"><div class="lb-fill" style="width:${score}%; background:${CORNER_COLOR[key]}"></div></div>
-      <div class="lb-score tabular">${score}</div>
-    </div>`).join("");
+      <div class="lb-name" style="color:${CORNER_COLOR[c.key]}">${anyTasks?medals[i]+" ":""}${c.label}</div>
+      <div class="lb-track"><div class="lb-fill" style="width:${Math.round(100*c.done/max)}%; background:${CORNER_COLOR[c.key]}"></div></div>
+      <div class="lb-score tabular" style="width:auto; min-width:70px;">${c.done} done<div style="font-size:10px; color:var(--text-faint); font-weight:600;">${c.rate===null?"—":c.rate+"% exec"}</div></div>
+    </div>`).join("") + (anyTasks ? "" : `<div style="font-size:11.5px; color:var(--text-faint); margin-top:6px;">No tasks logged yet — first corner to finish one takes the lead.</div>`);
 }
 
 function renderTeamStats(){
-  const t = DATA.team;
-  const stats = [["Execution rate", t.executionRate+"%"], ["Completed", fmt(t.completed)], ["Overdue", fmt(t.overdue)], ["Blocked", fmt(t.blocked)]];
-  document.getElementById("teamStats").innerHTML = stats.map(([lbl,num])=>`<div class="stat-mini"><div class="num tabular">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("");
+  if(!GAME) return;
+  const t = GAME.team;
+  const stats = [["Execution rate", t.rate===null?"—":t.rate+"%"], ["Completed", fmt(t.done)], ["Open", fmt(t.open-t.overdue)], ["Overdue", fmt(t.overdue)]];
+  document.getElementById("teamStats").innerHTML = stats.map(([lbl,num],i)=>`<div class="stat-mini"><div class="num tabular" style="${i===3&&t.overdue?'color:var(--status-critical)':''}">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("")
+    + `<div style="grid-column:1/-1; font-size:10.5px; color:var(--text-faint);">Execution = tasks done ÷ tasks due so far (future tasks don't count).</div>`;
 }
 
-function renderOrgHealth(){
-  const o = DATA.org;
-  const stats = [["Active LCs", o.activeLCs], ["LCs at risk", o.atRisk], ["Coaching done", o.coachingCompletion+"%"], ["Rituals done", o.ritualCompletion+"%"]];
-  document.getElementById("orgHealth").innerHTML = stats.map(([lbl,num])=>`<div class="stat-mini"><div class="num tabular">${num}</div><div class="lbl">${esc(lbl)}</div></div>`).join("");
-}
-
-function renderAlerts(){
-  const order = {critical:0, serious:1, warning:2, good:3};
-  const rows = [...DATA.alerts].sort((a,b)=>order[a.level]-order[b.level]);
-  document.getElementById("alertsList").innerHTML = rows.map(a=>`
-    <div class="alert-row">
-      <div class="alert-dot" style="background:${STATUS_COLOR[a.level]}"></div>
-      <div><div class="alert-title">${esc(a.title)}</div><div class="alert-meta">${esc(a.meta)}</div></div>
-    </div>`).join("");
-}
-
-function renderLcHealthMini(){
-  const rows = [...DATA.org.lcHealth].sort((a,b)=>b.score-a.score);
-  document.getElementById("lcHealthMini").innerHTML = rows.map(lc=>{
-    const color = lc.score>=70?"var(--status-good)":lc.score>=55?"var(--status-warning)":"var(--status-critical)";
-    return `<div class="leaderboard-row"><div class="lb-name">${esc(lc.name)}</div><div class="lb-track"><div class="lb-fill" style="width:${lc.score}%; background:${color}"></div></div><div class="lb-score tabular">${lc.score}</div></div>`;
-  }).join("");
+function renderMostWanted(){
+  const el = document.getElementById("mostWanted"); if(!el || !GAME) return;
+  const top = GAME.members.slice(0,3);
+  el.innerHTML = top.map((m,i)=>`
+    <div class="leaderboard-row">
+      <div style="font-size:18px; width:26px;">${["🥇","🥈","🥉"][i]}</div>
+      <div class="avatar" style="width:30px; height:30px; font-size:11px;">${esc(initials(m.full_name||m.email))}</div>
+      <div style="flex:1; min-width:0;"><div style="font-size:12.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(m.full_name||m.email)}</div><div style="font-size:10.5px; color:var(--text-faint);">${esc(m.title)} · ${m.done} done</div></div>
+      <div class="tabular" style="font-size:12px; font-weight:800; color:var(--gold-bright); white-space:nowrap;">${fmtB(m.bounty)}</div>
+    </div>`).join("") + `<a href="#members" style="display:inline-block; margin-top:8px; font-size:11.5px; color:var(--gold-bright); font-weight:700; text-decoration:none;">See all wanted posters →</a>`;
 }
 
 function renderCrewBar(){
   const n = DATA.national;
   const pcts = ["exchange","sus","partners","revenue"].map(k=>Math.min(1,n[k].current/n[k].target));
-  const cornerPcts = [DATA.corners.od.score/100, DATA.corners.brand.score/100, DATA.corners.ops.score/100];
-  const overall = Math.round(100*([...pcts,...cornerPcts].reduce((a,b)=>a+b,0)/(pcts.length+cornerPcts.length)));
+  if(GAME && GAME.team.rate!==null) pcts.push(GAME.team.rate/100);
+  const overall = Math.round(100*(pcts.reduce((a,b)=>a+b,0)/pcts.length));
   document.getElementById("crewBar").style.width = overall+"%";
   document.getElementById("crewPct").textContent = overall+"%";
 }
 
 function renderDayCounter(){
   const start = new Date("2026-08-01T00:00:00Z");
-  const now = new Date();
-  const days = Math.max(0, Math.round((now-start)/86400000));
+  const days = Math.max(0, Math.round((new Date()-start)/86400000));
   document.getElementById("dayCounter").textContent = "Day "+days+" since the voyage began (Aug 1, 2026)";
 }
 
-/* ---------- render: national deep dive ---------- */
-let charts = [];
-function renderNationalDeepDive(){
-  const order = ["exchange","sus","partners","revenue"];
-  const wrap = document.getElementById("nationalDeepDive");
-  wrap.innerHTML = order.map(k=>{
-    const d = DATA.national[k];
-    const pct = Math.min(100, Math.round((d.current/d.target)*100));
-    const first = d.monthly[0].v, last = d.monthly[d.monthly.length-1].v;
-    const trendUp = last >= first;
-    return `<div class="card">
-      <h3>${esc(d.label)}</h3>
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px;">
-        <div><div class="kpi-value tabular">${fmt(d.current)}${esc(d.unit)}</div><div class="kpi-target tabular">of ${fmt(d.target)}${esc(d.unit)} · ${pct}% · gap ${fmt(d.target-d.current)}${esc(d.unit)}</div></div>
-        <div class="${trendUp?'trend-up':'trend-down'}" style="font-size:12.5px; font-weight:700;">${trendUp?'▲ trending up':'▼ trending down'}</div>
-      </div>
-      <div class="chart-wrap"><canvas id="chart-${k}"></canvas></div>
-      <div style="margin-top:8px; font-size:11.5px; color:var(--text-faint);">Responsible: <b style="color:var(--parchment)">${esc(d.owner)}</b> · ${esc(d.corner)} Corner</div>
-    </div>`;
-  }).join("");
-
-  charts.forEach(c=>c.destroy()); charts=[];
-  if(typeof Chart === "undefined"){
-    order.forEach(k=>{
-      const wrap = document.getElementById("chart-"+k).parentElement;
-      wrap.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-faint); font-size:11.5px;">Chart library unavailable right now</div>';
-    });
-    return;
-  }
-  order.forEach(k=>{
-    const d = DATA.national[k];
-    const ctx = document.getElementById("chart-"+k);
-    try{
-    charts.push(new Chart(ctx, {
-      type:"line",
-      data:{ labels: d.monthly.map(p=>p.m), datasets:[{
-        data: d.monthly.map(p=>p.v), borderColor:"#e0b454", backgroundColor:"rgba(224,180,84,0.12)",
-        borderWidth:2, pointRadius:3, pointBackgroundColor:"#e0b454", fill:true, tension:0.3
-      }]},
-      options:{
-        responsive:true, maintainAspectRatio:false,
-        plugins:{ legend:{display:false}, tooltip:{ backgroundColor:"#0b2238", borderColor:"#e0b454", borderWidth:1, titleColor:"#f3e6c6", bodyColor:"#f3e6c6" } },
-        scales:{
-          x:{ grid:{display:false}, ticks:{color:"#a8b4c2", font:{size:10.5}} },
-          y:{ grid:{color:"rgba(255,255,255,0.06)"}, ticks:{color:"#a8b4c2", font:{size:10.5}} }
-        }
-      }
-    }));
-    }catch(e){ /* leave canvas blank rather than crash navigation */ }
-  });
-}
-
-/* ---------- placeholder sections ---------- */
 const PLACEHOLDERS = {
   od: { title:"🧭 OD Corner", desc:"Organizational development, people development, LC sustainability, recruitment, membership, leadership development and coaching.", head:"Oualid Mejdoubi (Head) · Salah Eddine Ait Moussa (OD Manager) · Meryem Ahjir (TM Manager)",
     modules:[["Recruitment Network Management","campaigns, applicants, conversion, pipeline health per LC"],["OD Processes","structure, position descriptions, planning, governance maturity per LC"],["LC Growth Path","individual LC health score across 6 dimensions, ranked into healthy / support-needed / at-risk / critical"],["Membership HR & Retention","active members, retention, engagement, alerts below target"],["Coaching System","MCVP↔LC coaching plans, sessions, outcomes, follow-ups"],["Leadership Rituals & Meetings","O2Os, commission calls, coach meetings — planned vs. actual frequency"]]},
@@ -957,7 +1065,8 @@ const PLACEHOLDERS = {
     modules:[["Online Marketing","content calendar, reach, engagement, sign-ups per platform (Instagram, Facebook, LinkedIn, TikTok)"],["Offline Marketing & Market Penetration","university mapping, activations, leads/SUs per campus"],["Business Development & Partnerships","11-stage B2B pipeline toward 10 partners / 1,000,000 MAD, revenue by stage vs. collected"]]},
   ops: { title:"⚙️ OPS Corner", desc:"Operational execution, growth, quality and development across all six exchange products.", head:"Wadie (OPS Head) · Mouhamed Lachhab (oGV) · Mouhamed Kahri (oGT) · Imen (oversight)",
     modules:[["Exchange Performance","funnel per product: sign-ups → applicants → approved → accepted → realized"],["Product Development","sustainability checklist per product manager"],["International Relations Management","partner-entity pipeline, world map, performance by country/entity/product"]]},
-  calendar:{ title:"🗓️ Calendar", desc:"One place for every MC member's rituals, tasks and reports — Meetings & Rituals, Missions & Tasks and Reports & Analytics, merged.", head:null, modules:[]},
+  calendar:{ title:"🗓️ My Day", desc:"Add your tasks for the day, tick them off when they're done, drop a quick report. Every tick raises your bounty.", head:null, modules:[]},
+  members:{ title:"🏴‍☠️ Most Wanted", desc:"The crew's wanted board. Bounties are earned from real tasks finished and execution rate — finish yours, climb the board, carry your corner.", head:null, modules:[]},
   settings:{ title:"⚙️ Settings", desc:"Team roster, XP/scoring rules and data sources.", head:null, modules:[]}
 };
 
@@ -1150,7 +1259,7 @@ async function renderBrand(){
       <div class="nm-cell" style="font-size:11.5px;">${esc(p.name)}</div>
       <div class="pipeline-track">${BD_STAGES.map((s,i)=>`<div class="pipeline-seg ${i<p.stage?'filled':''}" title="${esc(s)}"></div>`).join("")}</div>
       <div class="tabular" style="width:90px; text-align:right; font-size:11.5px; color:var(--gold-bright); font-weight:700;">${fmt(Number(p.value||0))} MAD</div>
-      ${isLead()?`<button class="btn-ghost" style="margin-left:8px;" onclick="dbDeleteBrandPipelineEntry('${p.id}').then(renderBrand)">Remove</button>`:""}
+      ${isLead()?`<button class="btn-ghost" style="margin-left:8px;" onclick="dbDeleteBrandPipelineEntry('${p.id}').then(()=>{ renderBrand(); refreshGame(); })">Remove</button>`:""}
     </div>`).join("");
   el.innerHTML = pageHead("brand") + `
     <div class="coming-banner" style="color:var(--status-warning); border-color:rgba(251,179,21,0.3); background:rgba(251,179,21,0.08);">🗂️ This is a real workspace — add partners below as deals progress. Nothing here is sample data.</div>
@@ -1179,7 +1288,7 @@ async function renderBrand(){
     const name = document.getElementById("bdName").value.trim();
     if(!name) return;
     await dbCreateBrandPipelineEntry({ name, stage: Number(document.getElementById("bdStage").value), value: Number(document.getElementById("bdValue").value)||0 });
-    renderBrand();
+    renderBrand(); refreshGame();
   });
 }
 
@@ -1277,247 +1386,279 @@ async function renderOPS(){
   }));
 }
 
-/* ---------- render: Calendar ----------
-   Merges Meetings & Rituals, Missions & Tasks and Reports & Analytics into
-   one tab: a real per-MC-member calendar (rituals + task due-dates), the
-   same add/validate workflow as before, and a real recent-reports feed. */
-const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null };
+/* ---------- render: My Day (Calendar) ----------
+   Dead simple on purpose: pick a day, add your tasks, tick one off, drop a
+   quick report (text and/or a file), done — your bounty updates instantly.
+   The month view shows any crew member's tasks; rituals live in a fold. */
+const CAL_STATE = { year:null, month:null, memberId:null, selectedDay:null, reportFor:null };
 function calKey(y,m,d){ return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+
+async function addMyTask(){
+  const titleEl = document.getElementById("newTaskTitle");
+  const title = titleEl.value.trim();
+  if(!title){ titleEl.focus(); return; }
+  const { error } = await sb.from("tasks").insert({
+    title, corner: document.getElementById("newTaskCorner").value, assigned_to: CURRENT_MEMBER.id,
+    assigned_by: null, due_date: CAL_STATE.selectedDay, status: "todo"
+  });
+  if(error){ toast("Couldn't add task: " + error.message); return; }
+  await refreshGame(); renderCalendar();
+  setTimeout(()=>{ const el=document.getElementById("newTaskTitle"); if(el) el.focus(); }, 50);
+}
+async function completeMyTask(id){
+  const note = (document.getElementById("reportNote-"+id)||{}).value || "";
+  const fileEl = document.getElementById("reportFile-"+id);
+  const file = fileEl && fileEl.files && fileEl.files[0];
+  let report_id = null;
+  if(file){ const rep = await uploadReport(file, {}); if(!rep) return; report_id = rep.id; }
+  const patch = { status:"completed", completed_at:new Date().toISOString(), report_note: note.trim() || null };
+  if(report_id) patch.report_id = report_id;
+  const { error } = await sb.from("tasks").update(patch).eq("id", id);
+  if(error){ toast("Couldn't save: " + error.message); return; }
+  CAL_STATE.reportFor = null;
+  confetti(); toast("Task done ✅  +" + fmtB(BOUNTY_PER_TASK) + " bounty");
+  await refreshGame(); renderCalendar();
+}
+async function reopenMyTask(id){
+  const { error } = await sb.from("tasks").update({ status:"todo", completed_at:null }).eq("id", id);
+  if(error){ toast("Couldn't undo: " + error.message); return; }
+  await refreshGame(); renderCalendar();
+}
+async function deleteMyTask(id){
+  if(!confirm("Delete this task?")) return;
+  const { error } = await sb.from("tasks").delete().eq("id", id);
+  if(error){ toast("Couldn't delete: " + error.message); return; }
+  await refreshGame(); renderCalendar();
+}
+function shiftDay(delta){
+  const d = new Date(CAL_STATE.selectedDay+"T00:00:00"); d.setDate(d.getDate()+delta);
+  CAL_STATE.selectedDay = localKey(d); CAL_STATE.year = d.getFullYear(); CAL_STATE.month = d.getMonth(); CAL_STATE.reportFor = null;
+  renderCalendar();
+}
 
 async function renderCalendar(){
   const el = document.getElementById("view-calendar");
-  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("calendar") + `<div class="card">Sign in to see the calendar.</div>`; return; }
-
+  if(!CURRENT_MEMBER){ el.innerHTML = pageHead("calendar") + `<div class="card">Sign in to see your day.</div>`; return; }
   const now = new Date();
-  if(CAL_STATE.year===null){ CAL_STATE.year = now.getFullYear(); CAL_STATE.month = now.getMonth(); CAL_STATE.memberId = CURRENT_MEMBER.id; }
-  const memberId = CAL_STATE.memberId;
+  if(CAL_STATE.year===null){ CAL_STATE.year=now.getFullYear(); CAL_STATE.month=now.getMonth(); CAL_STATE.memberId=CURRENT_MEMBER.id; CAL_STATE.selectedDay=todayKey(); }
+  const memberId = CAL_STATE.memberId, viewingMe = memberId===CURRENT_MEMBER.id;
+  const viewed = MEMBERS_CACHE.find(m=>m.id===memberId) || CURRENT_MEMBER;
 
-  const [rituals, tasks, reports] = await Promise.all([ dbFetchRituals(), dbFetchTasks(), dbFetchReports() ]);
+  const [{ data: tasksData }, rituals, { data: reportsData }] = await Promise.all([
+    sb.from("tasks").select("*").order("created_at"), dbFetchRituals(), sb.from("reports").select("id,file_name,file_path")
+  ]);
+  const tasks = tasksData || [];
+  const reportById = Object.fromEntries((reportsData||[]).map(r=>[r.id,r]));
   const occs = await dbFetchOccurrences(rituals.map(r=>r.id));
-
+  const today = todayKey();
+  const memberTasks = tasks.filter(t=>t.assigned_to===memberId);
+  const tasksByDay = {}; memberTasks.forEach(t=>{ if(t.due_date) (tasksByDay[t.due_date]=tasksByDay[t.due_date]||[]).push(t); });
   const memberRituals = rituals.filter(r=>r.owner_id===memberId);
   const memberRitualIds = new Set(memberRituals.map(r=>r.id));
-  const memberOccs = occs.filter(o=>memberRitualIds.has(o.ritual_id));
-  const memberTasks = tasks.filter(t=>t.assigned_to===memberId);
+  const occsByDay = {}; occs.filter(o=>memberRitualIds.has(o.ritual_id)).forEach(o=>{ const k=localKey(new Date(o.occurs_at)); (occsByDay[k]=occsByDay[k]||[]).push(o); });
 
-  const occsByDay = {}; memberOccs.forEach(o=>{ const k=o.occurs_at.slice(0,10); (occsByDay[k]=occsByDay[k]||[]).push(o); });
-  const tasksByDay = {}; memberTasks.forEach(t=>{ if(!t.due_date) return; (tasksByDay[t.due_date]=tasksByDay[t.due_date]||[]).push(t); });
+  // ---- the day panel ----
+  const day = CAL_STATE.selectedDay;
+  const dayDate = new Date(day+"T00:00:00");
+  const dayLabel = day===today ? "Today" : dayDate.toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"short"});
+  const dayTasks = (tasksByDay[day]||[]);
+  const doneCount = dayTasks.filter(t=>t.status==="completed").length;
+  const myCorner = (CURRENT_MEMBER.corner) || (MEMBERS_CACHE.find(m=>m.id===CURRENT_MEMBER.id)||{}).corner || "od";
+  const fileLink = r => r ? `<a href="#" onclick="openReportFile('${esc(r.file_path)}'); return false;" style="color:var(--gold-bright); font-weight:700;">📎 ${esc(r.file_name)}</a>` : "";
+  const taskItem = t => {
+    const done = t.status==="completed";
+    const late = !done && t.due_date && t.due_date < today;
+    const reporting = CAL_STATE.reportFor===t.id;
+    const tickBtn = viewingMe
+      ? `<button class="tick ${done?"on":""}" title="${done?"Undo":"Mark done"}" onclick="${done?`reopenMyTask('${t.id}')`:`CAL_STATE.reportFor='${t.id}'; renderCalendar();`}">${done?"✓":""}</button>`
+      : `<span class="tick ${done?"on":""}" style="cursor:default;">${done?"✓":""}</span>`;
+    return `<div class="task-item ${done?"done":""}">
+      <div class="task-row">
+        ${tickBtn}
+        <div class="task-title">${esc(t.title)}</div>
+        <span class="corner-tag tag-${t.corner||"ops"}">${esc((t.corner||"ops").toUpperCase())}</span>
+        ${late?`<span class="tag-pill" style="background:rgba(255,77,109,0.18); color:var(--status-critical);">late</span>`:""}
+        ${viewingMe && !done && !t.assigned_by ? `<button class="task-x" title="Delete" onclick="deleteMyTask('${t.id}')">×</button>` : ""}
+      </div>
+      ${done && (t.report_note || t.report_id) ? `<div class="task-report">${t.report_note?esc(t.report_note):""}${t.report_note&&t.report_id?"<br>":""}${fileLink(reportById[t.report_id])}</div>` : ""}
+      ${reporting ? `<div class="report-box">
+        <textarea id="reportNote-${t.id}" placeholder="Quick report: what got done? (optional but your corner head will love you)"></textarea>
+        <div class="report-actions">
+          <label class="file-pick">📎 Attach a file<input type="file" id="reportFile-${t.id}" style="display:none;" onchange="this.parentElement.firstChild.textContent='📎 '+(this.files[0]?this.files[0].name:'Attach a file')"></label>
+          <button class="btn-gold" onclick="completeMyTask('${t.id}')">Done ✓</button>
+          <button class="btn-ghost" onclick="CAL_STATE.reportFor=null; renderCalendar();">Cancel</button>
+        </div>
+      </div>` : ""}
+    </div>`;
+  };
+  const dayRituals = (occsByDay[day]||[]).map(o=>{ const r = memberRituals.find(x=>x.id===o.ritual_id)||{}; return `<div class="task-item"><div class="task-row"><span style="font-size:16px;">🗓</span><div class="task-title">${esc(r.title||"Ritual")}</div><span class="tag-pill" style="background:rgba(255,255,255,0.08);">${esc(o.status.replace("_"," "))}</span></div></div>`; }).join("");
+
+  const dayPanel = `
+    <div class="day-nav">
+      <button class="btn-ghost" onclick="shiftDay(-1)">‹</button>
+      <div class="day-label">${esc(dayLabel)}</div>
+      <button class="btn-ghost" onclick="shiftDay(1)">›</button>
+      ${day!==today?`<button class="btn-ghost" onclick="CAL_STATE.selectedDay=todayKey(); CAL_STATE.year=new Date().getFullYear(); CAL_STATE.month=new Date().getMonth(); renderCalendar();">Today</button>`:""}
+    </div>
+    ${viewingMe ? `<div class="add-task">
+      <input class="field" id="newTaskTitle" placeholder="What are you locking in ${day===today?"today":"this day"}?" onkeydown="if(event.key==='Enter') addMyTask();">
+      <select class="field" id="newTaskCorner" style="flex:none; min-width:0;">${CORNERS.map(([k,l])=>`<option value="${k}" ${k===myCorner?"selected":""}>${l}</option>`).join("")}</select>
+      <button class="btn-gold" onclick="addMyTask()">+ Add</button>
+    </div>` : `<div class="coming-banner" style="margin-bottom:12px;">👀 Viewing ${esc(viewed.full_name||viewed.email)}'s day (read-only).</div>`}
+    ${dayTasks.length ? `<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><div class="bar-track" style="flex:1;"><div class="bar-fill" style="width:${Math.round(100*doneCount/dayTasks.length)}%"></div></div><span class="tabular" style="font-size:12px; font-weight:800;">${doneCount}/${dayTasks.length}</span></div>` : ""}
+    ${dayTasks.map(taskItem).join("") || `<div style="font-size:12.5px; color:var(--text-faint); padding:10px 2px;">${viewingMe ? "No tasks yet for this day. Add one above ⬆️" : "Nothing logged for this day."}</div>`}
+    ${dayRituals ? `<div class="section-sub" style="margin-top:14px;">Rituals</div>${dayRituals}` : ""}`;
 
   // ---- month grid ----
   const y=CAL_STATE.year, m=CAL_STATE.month;
-  const firstDow = (new Date(y,m,1).getDay()+6)%7; // Monday-first
+  const firstDow = (new Date(y,m,1).getDay()+6)%7;
   const daysInMonth = new Date(y,m+1,0).getDate();
-  const todayStr = now.toISOString().slice(0,10);
-  const cellDays = [];
-  for(let i=0;i<firstDow;i++) cellDays.push(null);
-  for(let d=1; d<=daysInMonth; d++) cellDays.push(d);
-  while(cellDays.length % 7 !== 0) cellDays.push(null);
-
-  const dayCellHtml = (d) => {
+  const cellDays = []; for(let i=0;i<firstDow;i++) cellDays.push(null); for(let d=1; d<=daysInMonth; d++) cellDays.push(d); while(cellDays.length%7) cellDays.push(null);
+  const dayCellHtml = d => {
     if(!d) return `<div class="cal-cell cal-empty"></div>`;
-    const key = calKey(y,m,d);
-    const dOccs = occsByDay[key]||[], dTasks = tasksByDay[key]||[];
+    const key = calKey(y,m,d); const ts = tasksByDay[key]||[];
     const chips = [
-      ...dOccs.map(o=>`<div class="cal-chip" style="background:${o.status==='done'?'rgba(10,172,35,0.2)':o.status==='pending_validation'?'rgba(224,180,84,0.2)':'rgba(111,128,152,0.25)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--text-secondary)'};">🗓 ${esc((memberRituals.find(r=>r.id===o.ritual_id)||{}).title||"Ritual")}</div>`),
-      ...dTasks.map(t=>`<div class="cal-chip" style="background:${t.status==='completed'?'rgba(10,172,35,0.2)':t.status==='pending_validation'?'rgba(224,180,84,0.2)':'rgba(224,180,84,0.12)'}; color:${t.status==='completed'?'var(--status-good)':'var(--gold-bright)'};">✅ ${esc(t.title)}</div>`)
+      ...ts.map(t=>{ const done=t.status==="completed", late=!done&&key<today; return `<div class="cal-chip" style="background:${done?"rgba(46,230,166,0.2)":late?"rgba(255,77,109,0.2)":"rgba(255,210,63,0.15)"}; color:${done?"var(--status-good)":late?"var(--status-critical)":"var(--gold-bright)"};">${done?"✓":"•"} ${esc(t.title)}</div>`; }),
+      ...(occsByDay[key]||[]).map(()=>`<div class="cal-chip" style="background:rgba(255,255,255,0.08); color:var(--text-secondary);">🗓 ritual</div>`)
     ];
-    const shown = chips.slice(0,3).join("");
-    const more = chips.length>3 ? `<div class="cal-chip-more">+${chips.length-3} more</div>` : "";
-    const isToday = key===todayStr, isSelected = key===CAL_STATE.selectedDay;
-    return `<div class="cal-cell ${isToday?'cal-today':''} ${isSelected?'cal-selected':''}" data-day="${key}">
-      <div class="cal-daynum">${d}</div>${shown}${more}
-    </div>`;
+    return `<div class="cal-cell ${key===today?"cal-today":""} ${key===day?"cal-selected":""}" data-day="${key}"><div class="cal-daynum">${d}</div>${chips.slice(0,3).join("")}${chips.length>3?`<div class="cal-chip-more">+${chips.length-3}</div>`:""}</div>`;
   };
-  const grid = `<div class="cal-grid">
-    ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<div class="cal-dow">${w}</div>`).join("")}
-    ${cellDays.map(dayCellHtml).join("")}
-  </div>`;
-
   const monthLabel = new Date(y,m,1).toLocaleDateString("en-GB",{month:"long", year:"numeric"});
-  const memberOptions = MEMBERS_CACHE.map(mm=>`<option value="${mm.id}" ${mm.id===memberId?'selected':''}>${esc(mm.full_name||mm.email)}</option>`).join("");
+  const memberOptions = MEMBERS_CACHE.map(mm=>`<option value="${mm.id}" ${mm.id===memberId?"selected":""}>${mm.id===CURRENT_MEMBER.id?"Me — ":""}${esc(mm.full_name||mm.email)}</option>`).join("");
 
-  // ---- day detail (selected day, else next 7 days) ----
-  let detailTitle, detailOccs, detailTasks;
-  if(CAL_STATE.selectedDay){
-    detailTitle = new Date(CAL_STATE.selectedDay+"T00:00:00").toLocaleDateString("en-GB",{weekday:"long", day:"2-digit", month:"long"});
-    detailOccs = occsByDay[CAL_STATE.selectedDay]||[];
-    detailTasks = tasksByDay[CAL_STATE.selectedDay]||[];
-  } else {
-    detailTitle = "Next 7 days";
-    const limit = new Date(now); limit.setDate(limit.getDate()+7);
-    detailOccs = memberOccs.filter(o=>{ const d=new Date(o.occurs_at); return d>=now && d<=limit; });
-    detailTasks = memberTasks.filter(t=>{ if(!t.due_date) return false; const d=new Date(t.due_date); return d>=now && d<=limit; });
-  }
-  const detailHtml = (detailOccs.length+detailTasks.length===0)
-    ? `<div style="font-size:12px; color:var(--text-faint);">Nothing for ${memberId===CURRENT_MEMBER.id?"you":esc(memberName(memberId))} here.</div>`
-    : [
-        ...detailOccs.map(o=>{
-          const r = memberRituals.find(x=>x.id===o.ritual_id) || {};
-          return `<div class="occ-row"><span style="flex:1;">🗓 <b>${esc(r.title||"Ritual")}</b></span>
-            <span class="tag-pill" style="background:${o.status==='done'?'rgba(10,172,35,0.18)':o.status==='pending_validation'?'rgba(224,180,84,0.18)':'rgba(220,60,61,0.18)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--status-critical)'};">${o.status.replace('_',' ')}</span>
-            ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate</button>` : ""}</div>`;
-        }),
-        ...detailTasks.map(t=>{
-          const mineToAct = t.assigned_to === CURRENT_MEMBER.id;
-          return `<div class="occ-row"><span style="flex:1;">✅ <b>${esc(t.title)}</b> <span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span></span>
-            <span class="tag-pill" style="background:${t.status==='completed'?'rgba(10,172,35,0.18)':'rgba(224,180,84,0.18)'}; color:${t.status==='completed'?'var(--status-good)':'var(--gold-bright)'};">${t.status.replace('_',' ')}</span>
-            ${mineToAct && t.status==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderCalendar)">Start</button>` : ""}
-            ${mineToAct && t.status==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderCalendar(); })(event)"></label>` : ""}
-            ${t.status==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderCalendar)">Validate</button>` : ""}
-          </div>`;
-        })
-      ].join("");
-
-  // ---- rituals list (full, with Google Calendar sync) ----
-  const freqLabel = { daily:"Daily", weekly:"Weekly", monthly:"Monthly", once:"One-off" };
-  const dayLabel = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-  const ritualRows = rituals.map(r=>{
-    const mine = occs.filter(o=>o.ritual_id===r.id).slice(0,3);
-    const cadence = freqLabel[r.frequency] + (r.frequency==="weekly" && r.day_of_week!=null ? " · "+dayLabel[r.day_of_week] : "") + (r.time_of_day ? " · "+r.time_of_day.slice(0,5) : "");
-    const occHtml = mine.length ? mine.map(o=>`
-      <div class="occ-row">
-        <span class="tabular" style="color:var(--text-faint); width:84px;">${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
-        <span class="tag-pill" style="background:${o.status==='done'?'rgba(10,172,35,0.18)':o.status==='pending_validation'?'rgba(224,180,84,0.18)':'rgba(220,60,61,0.18)'}; color:${o.status==='done'?'var(--status-good)':o.status==='pending_validation'?'var(--gold-bright)':'var(--status-critical)'};">${o.status.replace('_',' ')}</span>
-        ${o.status==='pending_validation' && isLead() ? `<button class="btn-ghost" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate</button>` : ""}
-      </div>`).join("") : `<div style="font-size:11px; color:var(--text-faint); padding:4px 0;">No occurrences logged yet.</div>`;
-    const canSync = r.owner_id === CURRENT_MEMBER.id;
-    return `<div class="card" style="margin-bottom:12px;">
-      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <div><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style=\"color:var(--status-good);\">synced to Calendar</span>':''}</div></div>
-        <div style="display:flex; gap:6px;">
-          ${canSync ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Google Calendar</button>` : ""}
-          <label class="btn-gold" style="cursor:pointer;">Submit report &amp; mark done<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); renderCalendar(); })(event)"></label>
-        </div>
+  // ---- crew log: latest finished tasks across the team ----
+  const log = tasks.filter(t=>t.status==="completed").sort((a,b)=>String(b.completed_at||"").localeCompare(String(a.completed_at||""))).slice(0,12);
+  const logHtml = log.map(t=>{ const who = MEMBERS_CACHE.find(x=>x.id===t.assigned_to)||{}; return `<div class="log-row">
+      <div class="avatar">${esc(initials(who.full_name||who.email||"?"))}</div>
+      <div style="flex:1; min-width:0;"><div style="font-size:12.5px;"><b>${esc(who.full_name||who.email||"—")}</b> finished <b style="color:var(--gold-bright);">${esc(t.title)}</b> <span class="corner-tag tag-${t.corner||"ops"}">${esc((t.corner||"ops").toUpperCase())}</span></div>
+        ${t.report_note?`<div style="font-size:12px; color:var(--text-secondary); margin-top:3px; white-space:pre-wrap;">${esc(t.report_note)}</div>`:""}
+        ${t.report_id?`<div style="font-size:11.5px; margin-top:3px;">${fileLink(reportById[t.report_id])}</div>`:""}
       </div>
-      <div style="margin-top:8px;">${occHtml}</div>
+      <div style="font-size:10.5px; color:var(--text-faint); white-space:nowrap;">${t.completed_at?new Date(t.completed_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):""}</div>
+    </div>`; }).join("") || `<div style="font-size:12px; color:var(--text-faint);">No finished tasks yet — be the first on the board 🏴‍☠️</div>`;
+
+  // ---- rituals (folded) ----
+  const freqLabel = { daily:"Daily", weekly:"Weekly", monthly:"Monthly", once:"One-off" };
+  const dayAbbr = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const ritualRows = rituals.map(r=>{
+    const cadence = freqLabel[r.frequency] + (r.frequency==="weekly" && r.day_of_week!=null ? " · "+dayAbbr[r.day_of_week] : "") + (r.time_of_day ? " · "+r.time_of_day.slice(0,5) : "");
+    const pending = occs.filter(o=>o.ritual_id===r.id && o.status==="pending_validation");
+    const mine = r.owner_id===CURRENT_MEMBER.id;
+    return `<div class="occ-row"><div style="flex:1;"><b>${esc(r.title)}</b><div style="font-size:10.5px; color:var(--text-faint);">${esc(memberName(r.owner_id))} · ${cadence}${r.google_calendar_event_id?' · <span style="color:var(--status-good);">synced to Google Calendar</span>':''}</div></div>
+      ${mine ? `<button class="btn-ghost" onclick="syncRitualToGoogleCalendar(${JSON.stringify(r).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Google Calendar</button>` : ""}
+      <label class="btn-ghost" style="cursor:pointer;">Log it + report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; const {data:occ}=await sb.from('ritual_occurrences').insert({ritual_id:'${r.id}', occurs_at:new Date().toISOString()}).select().single(); await uploadReport(f, {ritual_occurrence_id:occ.id}); toast('Ritual logged ✅'); renderCalendar(); })(event)"></label>
+      ${pending.length && isLead() ? pending.map(o=>`<button class="btn-gold" onclick="validateOccurrence('${o.id}').then(renderCalendar)">Validate ${new Date(o.occurs_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</button>`).join("") : ""}
     </div>`;
-  }).join("") || `<div class="card">No rituals yet — add one below.</div>`;
-
-  // ---- tasks kanban (full, with Google Calendar sync per task) ----
-  const cols = [["todo","Not Started"],["in_progress","In Progress"],["pending_validation","Pending Validation"],["completed","Completed"]];
-  const grouped = { todo:[], in_progress:[], pending_validation:[], completed:[] };
-  tasks.forEach(t=> (grouped[t.status]||grouped.todo).push(t));
-  const kanban = cols.map(([key,label])=>{
-    const color = key==="completed"?"var(--status-good)":key==="pending_validation"?"var(--status-warning)":key==="in_progress"?"var(--series-ops)":"var(--ink-navy-3)";
-    const items = grouped[key].map(t=>{
-      const self = !t.assigned_by;
-      const mineToAct = t.assigned_to === CURRENT_MEMBER.id;
-      return `<div class="ktask">
-        <div class="ttl">${esc(t.title)}</div>
-        <div class="meta"><span class="corner-tag tag-${t.corner||'ops'}">${(t.corner||'ops').toUpperCase()}</span><span>${t.due_date||"no due date"}${t.google_calendar_event_id?' · <span style=\"color:var(--status-good);\">synced</span>':''}</span></div>
-        <div style="font-size:10px; color:var(--text-faint); margin-top:3px;">${esc(memberName(t.assigned_to))} <span class="tag-pill ${self?'tag-self':'tag-assigned'}">${self?'self-created':'assigned by '+esc(memberName(t.assigned_by))}</span></div>
-        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
-          ${mineToAct && key==="todo" ? `<button class="btn-ghost" onclick="dbUpdateTaskStatus('${t.id}','in_progress').then(renderCalendar)">Start</button>` : ""}
-          ${mineToAct && key==="in_progress" ? `<label class="btn-ghost" style="cursor:pointer;">Submit report<input type="file" style="display:none;" onchange="(async(e)=>{ const f=e.target.files[0]; if(!f) return; await uploadReport(f, {task_id:'${t.id}'}); renderCalendar(); })(event)"></label>` : ""}
-          ${key==="pending_validation" && isLead() ? `<button class="btn-gold" onclick="validateTask('${t.id}').then(renderCalendar)">Validate &amp; complete</button>` : ""}
-          ${mineToAct && t.due_date && !t.google_calendar_event_id ? `<button class="btn-ghost" onclick="syncTaskToGoogleCalendar(${JSON.stringify(t).replace(/"/g,'&quot;')}).then(renderCalendar)">Sync to Calendar</button>` : ""}
-        </div>
-      </div>`;
-    }).join("");
-    return `<div><div class="kcol-head" style="background:${color};">${esc(label)} · ${grouped[key].length}</div><div class="kcol-body">${items||'<div style="font-size:11px; color:var(--text-faint); padding:6px;">—</div>'}</div></div>`;
-  }).join("");
-
-  // ---- recent reports (real, from the reports table) ----
-  const reportRows = reports.map(r=>`
-    <div class="occ-row">
-      <span style="flex:1;">📎 ${esc(r.file_name)}</span>
-      <span style="color:var(--text-faint); font-size:11px;">${esc(memberName(r.uploaded_by))} · ${new Date(r.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})}</span>
-      <span class="tag-pill" style="background:${r.validated_at?'rgba(10,172,35,0.18)':'rgba(224,180,84,0.18)'}; color:${r.validated_at?'var(--status-good)':'var(--gold-bright)'};">${r.validated_at?'validated':'pending validation'}</span>
-    </div>`).join("") || `<div style="font-size:12px; color:var(--text-faint);">No reports submitted yet.</div>`;
+  }).join("") || `<div style="font-size:12px; color:var(--text-faint);">No rituals yet.</div>`;
 
   const googleConnected = !!sessionStorage.getItem("google_provider_token");
-
   el.innerHTML = pageHead("calendar") + `
-    <div class="card" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-      <div style="font-size:12px; color:${googleConnected?'var(--status-good)':'var(--text-faint)'};">${googleConnected?'✓ Google Calendar connected for this session':'⚠ Google Calendar not connected — sync buttons below will fail until you reconnect'}</div>
-      <button class="btn-gold" id="gcalReconnectBtn">Reconnect Google Calendar</button>
-    </div>
-    <div class="card" style="margin-bottom:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <label style="font-size:10.5px; color:var(--text-faint); text-transform:uppercase;">Calendar for</label>
-          <select id="calMemberSelect">${memberOptions}</select>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <button class="btn-ghost" id="calPrevBtn">‹</button>
-          <b style="min-width:140px; text-align:center;">${monthLabel}</b>
-          <button class="btn-ghost" id="calNextBtn">›</button>
-          <button class="btn-ghost" id="calTodayBtn">Today</button>
-        </div>
-      </div>
-      ${grid}
-    </div>
-    <div class="card" style="margin-bottom:14px;">
-      <h3>${esc(detailTitle)}</h3>
-      ${detailHtml}
-    </div>
-    <div class="grid grid-2" style="margin-bottom:14px;">
+    <div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); align-items:start; margin-bottom:14px;" id="calTop">
+      <div class="card">${dayPanel}</div>
       <div class="card">
-        <h3>Add a ritual</h3>
-        <div class="form-row">
-          <label>Title<input id="ritTitle" placeholder="e.g. Weekly O2O"></label>
-          <label>Frequency<select id="ritFreq"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="once">One-off</option></select></label>
-          <label>Day<select id="ritDay"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select></label>
-          <label>Time<input id="ritTime" type="time" value="10:00"></label>
-          <button class="btn-gold" id="ritAddBtn">Add ritual</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <select class="field" id="calMemberSelect" style="padding:7px 10px;">${memberOptions}</select>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn-ghost" id="calPrevBtn">‹</button>
+            <b style="min-width:120px; text-align:center; font-size:13px;">${monthLabel}</b>
+            <button class="btn-ghost" id="calNextBtn">›</button>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <h3>Add a task</h3>
-        <div class="form-row">
-          <label>Title<input id="taskTitle" placeholder="e.g. Finalize report"></label>
-          <label>Corner<select id="taskCorner"><option value="od">OD</option><option value="brand">Brand</option><option value="ops">OPS</option></select></label>
-          <label>Assign to<select id="taskAssignee">${memberOptions}</select></label>
-          <label>Due date<input id="taskDue" type="date"></label>
-          <button class="btn-gold" id="taskAddBtn">Add task</button>
+        <div class="cal-grid">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>`<div class="cal-dow">${w}</div>`).join("")}${cellDays.map(dayCellHtml).join("")}</div>
+        <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11.5px; color:${googleConnected?"var(--status-good)":"var(--text-faint)"};">
+          <span>${googleConnected?"✓ Google Calendar connected":"Google Calendar not connected"}</span>
+          <button class="btn-ghost" id="gcalReconnectBtn">${googleConnected?"Reconnect":"Connect Google Calendar"}</button>
         </div>
       </div>
     </div>
-    <div class="card" style="margin-bottom:14px;"><h3>My Rituals</h3>${ritualRows}</div>
-    <div class="card" style="margin-bottom:14px;"><h3>Tasks</h3><div class="kanban">${kanban}</div></div>
-    <div class="card"><h3>Recent reports</h3>${reportRows}</div>`;
+    <div class="card" style="margin-bottom:14px;"><h3>📣 Crew log — latest wins</h3>${logHtml}</div>
+    <details class="card">
+      <summary style="cursor:pointer; font-weight:800; font-size:13px;">🗓 Rituals (${rituals.length})</summary>
+      <div style="margin-top:10px;">${ritualRows}</div>
+      <div class="form-row" style="margin-top:12px;">
+        <label>Title<input id="ritTitle" placeholder="e.g. Weekly O2O"></label>
+        <label>Frequency<select id="ritFreq"><option value="weekly">Weekly</option><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="once">One-off</option></select></label>
+        <label>Day<select id="ritDay"><option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option><option value="6">Sat</option><option value="0">Sun</option></select></label>
+        <label>Time<input id="ritTime" type="time" value="10:00"></label>
+        <button class="btn-gold" id="ritAddBtn">Add ritual</button>
+      </div>
+    </details>`;
 
+  if(window.innerWidth < 1000) document.getElementById("calTop").style.gridTemplateColumns = "1fr";
   document.getElementById("gcalReconnectBtn").addEventListener("click", reconnectGoogleCalendar);
-  document.getElementById("calMemberSelect").addEventListener("change", (e)=>{ CAL_STATE.memberId = e.target.value; CAL_STATE.selectedDay = null; renderCalendar(); });
-  document.getElementById("calPrevBtn").addEventListener("click", ()=>{ CAL_STATE.month--; if(CAL_STATE.month<0){ CAL_STATE.month=11; CAL_STATE.year--; } CAL_STATE.selectedDay=null; renderCalendar(); });
-  document.getElementById("calNextBtn").addEventListener("click", ()=>{ CAL_STATE.month++; if(CAL_STATE.month>11){ CAL_STATE.month=0; CAL_STATE.year++; } CAL_STATE.selectedDay=null; renderCalendar(); });
-  document.getElementById("calTodayBtn").addEventListener("click", ()=>{ CAL_STATE.year=now.getFullYear(); CAL_STATE.month=now.getMonth(); CAL_STATE.selectedDay=null; renderCalendar(); });
-  document.querySelectorAll(".cal-cell[data-day]").forEach(c=> c.addEventListener("click", ()=>{ CAL_STATE.selectedDay = (CAL_STATE.selectedDay===c.dataset.day) ? null : c.dataset.day; renderCalendar(); }));
+  document.getElementById("calMemberSelect").addEventListener("change", e=>{ CAL_STATE.memberId=e.target.value; CAL_STATE.reportFor=null; renderCalendar(); });
+  document.getElementById("calPrevBtn").addEventListener("click", ()=>{ CAL_STATE.month--; if(CAL_STATE.month<0){CAL_STATE.month=11; CAL_STATE.year--;} renderCalendar(); });
+  document.getElementById("calNextBtn").addEventListener("click", ()=>{ CAL_STATE.month++; if(CAL_STATE.month>11){CAL_STATE.month=0; CAL_STATE.year++;} renderCalendar(); });
+  el.querySelectorAll(".cal-cell[data-day]").forEach(c=> c.addEventListener("click", ()=>{ CAL_STATE.selectedDay=c.dataset.day; CAL_STATE.reportFor=null; renderCalendar(); }));
   document.getElementById("ritAddBtn").addEventListener("click", async ()=>{
-    const title = document.getElementById("ritTitle").value.trim();
-    if(!title) return;
-    await dbCreateRitual({
-      title, description:"", frequency: document.getElementById("ritFreq").value,
-      day_of_week: document.getElementById("ritDay").value, time_of_day: document.getElementById("ritTime").value
-    });
+    const title = document.getElementById("ritTitle").value.trim(); if(!title) return;
+    await dbCreateRitual({ title, description:"", frequency: document.getElementById("ritFreq").value, day_of_week: document.getElementById("ritDay").value, time_of_day: document.getElementById("ritTime").value });
     renderCalendar();
   });
-  document.getElementById("taskAddBtn").addEventListener("click", async ()=>{
-    const title = document.getElementById("taskTitle").value.trim();
-    if(!title) return;
-    await dbCreateTask({
-      title, description:"", corner: document.getElementById("taskCorner").value,
-      assigned_to: document.getElementById("taskAssignee").value, due_date: document.getElementById("taskDue").value
-    });
-    renderCalendar();
-  });
+  if(CAL_STATE.reportFor){ const ta=document.getElementById("reportNote-"+CAL_STATE.reportFor); if(ta) ta.focus(); }
+}
+async function openReportFile(path){
+  const { data, error } = await sb.storage.from("reports").createSignedUrl(path, 300);
+  if(error || !data){ toast("Couldn't open file: " + (error?error.message:"unknown")); return; }
+  window.open(data.signedUrl, "_blank", "noopener");
+}
+
+/* ---------- render: Most Wanted (MC Members) ----------
+   Every poster is a real account; bounty, rank, streak and execution all
+   come from that member's real tasks via computeGame(). Original poster
+   design — no licensed artwork or characters. */
+async function setMemberCorner(memberId, corner){
+  const { error } = await sb.from("members").update({ corner: corner || null }).eq("id", memberId);
+  if(error){ toast("Couldn't save corner: " + error.message); return; }
+  toast("Crew assignment saved ⚓");
+  refreshGame();
 }
 
 function renderMembers(){
   const el = document.getElementById("view-members");
-  const groups = {od:[], brand:[], ops:[]};
-  DATA.members.forEach(m=>groups[m.corner].push(m));
-  const section = (label,key)=>`<h3 style="margin:18px 0 8px; color:${CORNER_COLOR[key]}; text-transform:uppercase; font-size:11.5px; letter-spacing:0.08em;">${label}</h3>
-    <div class="grid grid-2">${groups[key].map(m=>`
-      <div class="crew-card">
-        <div class="avatar" style="background:linear-gradient(135deg, var(--ink-navy-3), ${CORNER_COLOR[key]});">${initials(m.name)}</div>
-        <div class="crew-meta"><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role)}</div>
-          <div class="xp-bar"><div class="xp-fill" style="width:${m.xp}%"></div></div>
-        </div>
-        <div class="bounty">฿ ${esc(m.bounty)}</div>
-      </div>`).join("")}</div>`;
-  el.innerHTML = `<div class="page-head"><h1>🏴 MC Members — The Crew</h1><p>Every member's profile, XP and bounty. XP and bounty formulas are configurable in Settings once the task engine is live.</p></div>`
-    + section("OD Corner","od") + section("Brand Corner","brand") + section("OPS Corner","ops");
+  if(!el || !GAME){ if(el) el.innerHTML = pageHead("members") + `<div class="card">Loading the wanted board…</div>`; return; }
+  const maxBounty = Math.max(...GAME.corners.map(c=>c.bounty));
+  const war = GAME.corners.map(c=>`
+    <div class="cw-card" style="border-color:${CORNER_COLOR[c.key]}55; background:linear-gradient(140deg, ${CORNER_COLOR[c.key]}22, var(--surface-card) 70%);">
+      ${c.bounty>0 && c.bounty===maxBounty ? `<div class="cw-crown">👑</div>` : ""}
+      <div class="cw-name" style="color:${CORNER_COLOR[c.key]};">${c.label} Corner</div>
+      <div class="cw-bounty tabular">${fmtB(c.bounty)}</div>
+      <div class="cw-sub">${c.crew} pirate${c.crew===1?"":"s"} · ${c.done} task${c.done===1?"":"s"} done · ${c.rate===null?"no tasks due yet":c.rate+"% execution"}</div>
+    </div>`).join("");
+  const unassigned = GAME.members.filter(m=>!m.corner).length;
+  const tilts = ["-1.6deg","1.2deg","-0.8deg","1.8deg","-1.2deg","0.6deg"];
+  const posters = GAME.members.map((m,i)=>{
+    const isMe = CURRENT_MEMBER && m.id===CURRENT_MEMBER.id;
+    const canEdit = isMe || isLead();
+    const color = m.corner ? CORNER_COLOR[m.corner] : "#8a6a2c";
+    const cornerCtl = canEdit
+      ? `<select onchange="setMemberCorner('${m.id}', this.value)"><option value="">Pick a corner…</option>${CORNERS.map(([k,l])=>`<option value="${k}" ${m.corner===k?"selected":""}>${l} Corner</option>`).join("")}</select>`
+      : `<span class="corner-tag tag-${m.corner||"ops"}" style="${m.corner?"":"opacity:.6"}">${m.corner ? CORNERS.find(c=>c[0]===m.corner)[1]+" Corner" : "No corner yet"}</span>`;
+    return `<div class="wanted" style="--tilt:${tilts[i%tilts.length]};">
+      <div class="w-rank ${m.rank===1&&m.bounty>0?"r1":""}">#${m.rank}</div>
+      ${isMe ? `<div class="w-you">YOU</div>` : ""}
+      <div class="w-title">WANTED</div>
+      <div class="w-photo" style="--c:${color};">${esc(initials(m.full_name||m.email))}</div>
+      <div class="w-doa">DONE OR ALIVE</div>
+      <div class="w-name">${esc(m.full_name||m.email)}</div>
+      <div class="w-bounty tabular">${fmtB(m.bounty)}</div>
+      <div class="w-meta">${esc(m.title)} · ${esc(roleLabel(m.role))}${m.streak?` · 🔥 ${m.streak}d`:""}</div>
+      <div class="w-stats"><span>✅ ${m.done} done</span><span>⚡ ${m.rate===null?"—":m.rate+"%"}</span><span>📋 ${m.open} open</span>${m.overdue?`<span style="color:#a3122f;">⏰ ${m.overdue} late</span>`:""}</div>
+      <div class="w-corner">${cornerCtl}</div>
+    </div>`;
+  }).join("");
+  el.innerHTML = pageHead("members") + `
+    <div class="corner-war">${war}</div>
+    ${unassigned ? `<div class="coming-banner">🧭 ${unassigned} pirate${unassigned===1?" hasn't":"s haven't"} joined a corner yet — pick yours on your poster so your bounty counts for your corner.</div>` : ""}
+    <div class="posters">${posters || `<div class="card">No crew members have signed in yet.</div>`}</div>
+    <div class="card" style="margin-top:22px;">
+      <h3>How bounties work</h3>
+      <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
+        <b style="color:var(--parchment)">${fmtB(BOUNTY_PER_TASK)}</b> for every task you finish, plus <b style="color:var(--parchment)">${fmtB(BOUNTY_PER_EXEC_POINT)}</b> per point of execution rate (100% execution = an extra ${fmtB(100*BOUNTY_PER_EXEC_POINT)}).
+        Execution rate = tasks done ÷ tasks due so far. Ranks: ${RANK_TITLES.map(([min,t])=>`${t} (${fmtB(min)}+)`).join(" → ")}.
+        A corner's bounty is the sum of its crew's bounties.
+      </div>
+    </div>`;
 }
 
 function renderSettings(el){
@@ -1566,13 +1707,13 @@ function renderSettings(el){
 }
 
 /* ---------- router ---------- */
-const ROUTES = ["overview","od","brand","ops","national","members","calendar","settings"];
+const ROUTES = ["overview","od","brand","ops","members","calendar","settings"];
 function navigate(route){
   if(!ROUTES.includes(route)) route = "overview";
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   document.getElementById("view-"+route).classList.add("active");
   document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active", n.dataset.route===route));
-  if(route==="national") renderNationalDeepDive();
+  window.scrollTo(0,0);
 }
 document.getElementById("navlist").addEventListener("click", e=>{
   const item = e.target.closest(".navitem");
@@ -1581,10 +1722,10 @@ document.getElementById("navlist").addEventListener("click", e=>{
 });
 window.addEventListener("hashchange", ()=> navigate(location.hash.slice(1)));
 
-function renderAll(){
-  renderKpis(); renderCornerLeaderboard(); renderTeamStats(); renderOrgHealth();
-  renderAlerts(); renderLcHealthMini(); renderCrewBar(); renderDayCounter();
-  renderMembers();
+async function renderAll(){
+  renderDayCounter();
+  try{ await loadGame(); }catch(e){ console.error("loadGame failed", e); }
+  renderOverviewParts(); renderMembers();
   renderOD(); renderBrand(); renderOPS(); renderCalendar();
   renderSettings(document.getElementById("view-settings"));
   navigate(location.hash ? location.hash.slice(1) : "overview");
@@ -1593,7 +1734,7 @@ function renderAll(){
 (async function init(){
   const authed = await initAuth();
   if(!authed) return; // auth gate is showing; nothing else renders until signed in
-  renderAll(); // paint immediately with sample data (OD Corner & Brand Corner already load their own real workspace data async)
+  await renderAll(); // every corner, the game board and the overview load real data
 
   const note = document.getElementById("dataNote");
 
@@ -1610,7 +1751,7 @@ function renderAll(){
     DATA.national.sus.asOf = asOf;
     window.__essence = essence;
     essenceLive = true;
-    renderAll();
+    renderKpis(); renderCrewBar(); renderBrand();
   }
 
   // Token-based EXPA fetch — currently identity-check only (see Settings);
@@ -1625,7 +1766,7 @@ function renderAll(){
     note.style.borderColor = "rgba(10,172,35,0.3)";
     renderAll();
   } else if(essenceLive){
-    note.textContent = "✓ APDs & Sign-ups live (EXPA via Essence) · Partners & Revenue still sample";
+    note.textContent = "✓ All live — APDs & Sign-ups from EXPA · Partners & Revenue from Brand Corner · bounties from your tasks";
     note.style.color = "var(--status-good)";
     note.style.background = "rgba(10,172,35,0.1)";
     note.style.borderColor = "rgba(10,172,35,0.3)";
@@ -1640,6 +1781,7 @@ function renderAll(){
     note.style.background = "rgba(224,80,70,0.1)";
     note.style.borderColor = "rgba(224,80,70,0.3)";
   }
+  if(note.textContent.startsWith("Loading")) note.textContent = "Partners, Revenue & bounties live · APDs & Sign-ups waiting on EXPA";
   renderSettings(document.getElementById("view-settings")); // reflect the status we just learned
 })();
 </script>
