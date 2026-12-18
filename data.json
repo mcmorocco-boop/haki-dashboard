@@ -1,25 +1,25 @@
 {
   "source": "https://essence.aiesecmorocco.com/api/core (public, no token — see EXPA_API_GUIDE_for_Rayen.md)",
-  "fetched_at": "2026-12-18T06:08:19.152Z",
-  "essence_updated_at": "2026-12-17T22:18:35.586Z",
+  "fetched_at": "2026-12-18T07:35:00.783Z",
+  "essence_updated_at": "2026-12-18T07:19:27.087Z",
   "term": {
     "label": "MC term 26.27",
     "start": "2026-08-01",
-    "end": "2026-12-17"
+    "end": "2026-12-18"
   },
   "national": {
-    "su": 7695,
+    "su": 7725,
     "apd": 210,
     "realized": 66,
     "perProgramme": {
       "ogv": {
-        "applied": 10032,
+        "applied": 10060,
         "an_accepted": 89,
         "approved": 85,
         "realized": 43
       },
       "ogt": {
-        "applied": 4757,
+        "applied": 4789,
         "an_accepted": 30,
         "approved": 26,
         "realized": 15
@@ -41,37 +41,37 @@
   "lcs": [
     {
       "name": "Marrakech",
-      "signups": 650,
+      "signups": 656,
       "approved": 3,
       "realized": 0
     },
     {
       "name": "Casablanca",
-      "signups": 1989,
+      "signups": 1994,
       "approved": 122,
       "realized": 34
     },
     {
       "name": "Rabat",
-      "signups": 785,
+      "signups": 788,
       "approved": 22,
       "realized": 5
     },
     {
       "name": "Tangier",
-      "signups": 503,
+      "signups": 508,
       "approved": 11,
       "realized": 1
     },
     {
       "name": "Agadir",
-      "signups": 916,
+      "signups": 920,
       "approved": 10,
       "realized": 7
     },
     {
       "name": "Morocco (MC)",
-      "signups": 1232,
+      "signups": 1236,
       "approved": 13,
       "realized": 4
     },
@@ -89,7 +89,7 @@
     },
     {
       "name": "Oujda",
-      "signups": 76,
+      "signups": 77,
       "approved": 0,
       "realized": 0
     }
