@@ -1,7 +1,7 @@
 {
   "source": "https://essence.aiesecmorocco.com/api/core (public, no token — see EXPA_API_GUIDE_for_Rayen.md)",
-  "fetched_at": "2026-12-18T08:37:32.382Z",
-  "essence_updated_at": "2026-12-18T08:19:26.561Z",
+  "fetched_at": "2026-12-18T09:33:41.504Z",
+  "essence_updated_at": "2026-12-18T09:19:33.134Z",
   "term": {
     "label": "MC term 26.27",
     "start": "2026-08-01",
@@ -13,7 +13,7 @@
     "realized": 66,
     "perProgramme": {
       "ogv": {
-        "applied": 10060,
+        "applied": 10061,
         "an_accepted": 89,
         "approved": 85,
         "realized": 43
